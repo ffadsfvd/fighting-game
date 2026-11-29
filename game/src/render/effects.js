@@ -73,7 +73,7 @@ function drawBurst(ctx, b) {
     const a = (i / 14) * Math.PI * 2 + (i % 2) * 0.12;
     ctx.lineWidth = i % 3 === 0 ? 6 : 3;
     ctx.beginPath(); ctx.moveTo(Math.cos(a) * s * 1.05, Math.sin(a) * s * 1.05);
-    ctx.lineTo(Math.cos(a) * s * (i % 2 ? 1.6 : 2.1), Math.sin(a) * s * (i % 2 ? 1.6 : 2.1)); ctx.stroke();
+    ctx.lineTo(Math.cos(a) * s * (i % 2 ? 1.45 : 1.8), Math.sin(a) * s * (i % 2 ? 1.45 : 1.8)); ctx.stroke();
   }
   // Star: coloured rim, white core.
   for (const [scale, col] of [[1, '#0b0a14'], [0.9, b.color], [0.55, '#ffffff']]) {

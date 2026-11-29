@@ -24,7 +24,7 @@ export function drawWinner(ctx, result, winnerFighter, selected, clock, loserFig
   const W = LOGICAL.width, H = LOGICAL.height;
   ctx.fillStyle = 'rgba(14,10,34,0.38)'; ctx.fillRect(0, 0, W, H);
   // Warm spotlight from above onto the winner.
-  const wx = 440;
+  const wx = 480;
   ctx.save();
   const beam = ctx.createLinearGradient(0, 0, 0, H);
   beam.addColorStop(0, 'rgba(255,214,130,0.42)'); beam.addColorStop(1, 'rgba(255,214,130,0.12)');
@@ -36,7 +36,7 @@ export function drawWinner(ctx, result, winnerFighter, selected, clock, loserFig
   ctx.restore();
   confetti(ctx, clock);
 
-  if (loserFighter) { loserFighter.poseClock = 0; drawFighterAt(ctx, loserFighter, 150, 712, 1.3, 'ko', -1); }
+  if (loserFighter) { loserFighter.poseClock = 0; drawFighterAt(ctx, loserFighter, 205, 716, 1.55, 'ko', -1); }
   if (winnerFighter) { winnerFighter.poseClock = clock * 1.5; drawFighterAt(ctx, winnerFighter, wx, 708, 1.65, 'victory', 1); }
 
   // Headline.
