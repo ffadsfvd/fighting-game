@@ -40,11 +40,16 @@ export function torso(ctx, hip, chest, shoulderW, waistW, color, ink) {
     [top[0] - nx * shoulderW / 2, top[1] - ny * shoulderW / 2],
     [hip[0] - nx * waistW / 2, hip[1] - ny * waistW / 2],
   ];
+  // Rounded corners: each corner is cut by a curve that starts 30% along its edges.
   ctx.beginPath();
-  ctx.moveTo(pts[0][0], pts[0][1]);
-  ctx.quadraticCurveTo(pts[1][0] + nx * 6, (pts[0][1] + pts[1][1]) / 2, pts[1][0], pts[1][1]);
-  ctx.quadraticCurveTo(top[0] - dx * 0.08, top[1] - dy * 0.08, pts[2][0], pts[2][1]);
-  ctx.quadraticCurveTo(pts[2][0] - nx * 4, (pts[2][1] + pts[3][1]) / 2, pts[3][0], pts[3][1]);
+  const n = pts.length;
+  const mid = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  ctx.moveTo(...mid(pts[0], pts[1], 0.3));
+  for (let i = 1; i <= n; i += 1) {
+    const p = pts[i % n], prev = pts[i - 1], next = pts[(i + 1) % n];
+    const a = mid(prev, p, 0.7), c = mid(p, next, 0.3);
+    ctx.lineTo(a[0], a[1]); ctx.quadraticCurveTo(p[0], p[1], c[0], c[1]);
+  }
   ctx.closePath();
   const g = ctx.createLinearGradient(pts[1][0], 0, pts[2][0], 0);
   g.addColorStop(0, shade(color, -0.12)); g.addColorStop(1, shade(color, 0.12));
