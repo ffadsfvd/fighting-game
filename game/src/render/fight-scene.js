@@ -33,7 +33,12 @@ export function drawFightScene(ctx, match, effects, hud, clock, showLegend) {
   drawReachMarker(ctx, match.f[0], 'arc'); drawReachMarker(ctx, match.f[1], 'arc');
   // The fighter being hit is drawn first so the attacker's blow lands over it.
   const order = match.f[0].state === 'hurt' || match.f[0].state === 'ko' ? [0, 1] : [1, 0];
-  for (const i of order) drawFighter(ctx, match.f[i], match.f[i].palette.accent);
+  for (const i of order) {
+    const f = match.f[i];
+    // A dash leaves two fading after-images behind the fighter.
+    if (f.state === 'dash') for (const k of [2, 1]) { ctx.save(); ctx.globalAlpha = 0.16 * k; ctx.translate(-f.vx * 0.025 * k, 0); drawFighter(ctx, f, f.palette.accent); ctx.restore(); }
+    drawFighter(ctx, f, f.palette.accent);
+  }
   drawReachMarker(ctx, match.f[0], 'bar'); drawReachMarker(ctx, match.f[1], 'bar');
   effects.draw(ctx);
   ctx.restore();
