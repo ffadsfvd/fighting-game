@@ -43,6 +43,7 @@ export class Fighter {
     this.poseClock = 0;
     this.launched = false;
     this.lastMoveName = '';
+    this.inputBuffer = null; // a press waiting for the first free frame (engine/controller.js)
   }
 
   roundReset(x) { this.reset(x); this.meter = 0; }
