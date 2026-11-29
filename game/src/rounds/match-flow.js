@@ -221,7 +221,14 @@ export class Match {
   }
 
   _nextRound() {
-    const champ = this.wins[0] >= ROUNDS_TO_WIN ? 0 : this.wins[1] >= ROUNDS_TO_WIN ? 1 : -1;
+    let champ = this.wins[0] >= ROUNDS_TO_WIN ? 0 : this.wins[1] >= ROUNDS_TO_WIN ? 1 : -1;
+    // Safety net against endless draws (e.g. both players idle): after round 5 decide the match on
+    // rounds won, then total damage. Real matches end by K.O. or health long before this.
+    if (champ < 0 && this.round >= 5) {
+      champ = this.wins[0] !== this.wins[1]
+        ? (this.wins[0] > this.wins[1] ? 0 : 1)
+        : (this.stats.damage[0] >= this.stats.damage[1] ? 0 : 1);
+    }
     if (champ >= 0) {
       this.phase = 'matchEnd';
       this.result = { winner: champ, wins: [...this.wins], stats: this.stats, names: [this.f[0].name, this.f[1].name] };
