@@ -8,7 +8,7 @@ export const TITLE_MENU = ['VERSUS', 'VERSUS CPU', 'HOW TO PLAY', 'SETTINGS'];
 export function drawTitle(ctx, castFighters, selected, clock, featureLine) {
   const W = LOGICAL.width, cx = W / 2;
   // The cast along the floor.
-  const spots = [215, 480, 800, 1070], poses = ['idle', 'dash', 'idle', 'special'];
+  const spots = [215, 480, 800, 1070], poses = ['idle', 'light', 'block', 'special'];
   castFighters.forEach((f, i) => { f.poseClock = clock + i; drawFighterAt(ctx, f, spots[i], 742, 1.3, poses[i], i < 2 ? 1 : -1); });
   castFighters.forEach((f, i) => nameplate(ctx, f, spots[i], 772));
 
@@ -47,7 +47,7 @@ export function drawTitle(ctx, castFighters, selected, clock, featureLine) {
   ctx.fillStyle = '#8fd0ff'; ctx.font = 'bold 19px system-ui, sans-serif';
   ctx.fillText(featureLine, cx, 408);
   ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = 'bold 18px system-ui, sans-serif';
-  if (Math.floor(clock * 2) % 2 === 0) ctx.fillText('ENTER to choose   ·   ↑ ↓ to move', cx, 440);
+  if (Math.floor(clock * 2) % 2 === 0) ctx.fillText('ENTER to choose   ·   ↑ ↓ to move', cx, 26);
 }
 
 // Name and title under each fighter on the title screen.

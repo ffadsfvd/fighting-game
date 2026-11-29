@@ -118,7 +118,8 @@ export function drawFighter(ctx, f, glowColor, override) {
   }
 
   // Guard: a hex shield flashes in front, bright on a fresh block or inside the parry window.
-  if (!override && (f.state === ST.BLOCK || (f.state === ST.HURT && f.blockLock))) {
+  if (override === 'block') shieldFlash(ctx, H, 0.9, '#8fd0ff');
+  else if (!override && (f.state === ST.BLOCK || (f.state === ST.HURT && f.blockLock))) {
     const fresh = f.parryTimer > 0 ? 1 : f.state === ST.HURT ? Math.min(1, 0.45 + f.hurtTimer / 10) : 0.15;
     shieldFlash(ctx, H, fresh, f.parryTimer > 0 ? '#38e8c6' : '#8fd0ff');
   }
