@@ -26,8 +26,12 @@ export class Cpu {
     }
     // Throw a blocking opponent up close.
     if (opp.state === ST.BLOCK && gap < 130 && this.rng() < 0.5) { o.action = { type: 'move', key: 'throw' }; return o; }
-    // Punish a whiffed/recovering move.
-    if (oppAtk && oppPhase === 'recovery' && gap < 220) {
+    // Punish a whiffed/recovering move: dash in if it missed from outside our reach, else hit it.
+    const reachOf = (key) => me.halfW + me.moves[key].reach + opp.halfW;
+    if (oppAtk && oppPhase === 'recovery' && opp.whiffed && gap > reachOf('heavy') && gap < reachOf('heavy') + 160) {
+      o.action = { type: 'dash', dir: toward === 'moveLeft' ? -1 : 1 }; return o;
+    }
+    if (oppAtk && oppPhase === 'recovery' && gap < Math.max(220, reachOf('heavy'))) {
       o.action = { type: 'move', key: me.meter >= SUPER_COST ? 'super' : (me.meter >= EX_COST ? 'exSpecial' : 'heavy') };
       return o;
     }
@@ -45,8 +49,9 @@ export class Cpu {
       return o;
     }
     if (gap > 180) {
-      // Mid: dash in, poke, or special.
+      // Mid: poke at the tip of our reach, dash in, or special.
       const r = this.rng();
+      if (gap < reachOf('light') && r < 0.45) { o.action = { type: 'move', key: this.rng() < 0.3 ? 'crouch' : 'light' }; return o; }
       if (r < 0.2) { o.action = { type: 'dash', dir: toward === 'moveLeft' ? -1 : 1 }; return o; }
       if (r < 0.4 && this.cool === 0) { o.action = { type: 'move', key: 'special' }; this.cool = 22; return o; }
       if (r < 0.75) { o.intent[toward] = true; return o; }
