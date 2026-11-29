@@ -42,7 +42,7 @@ class Game {
     this.screenId = SCREEN.TITLE;
     this.titleIdx = 0;
     this.resultIdx = 0;
-    this.select = { cursor: [0, 1], locked: [false, false], mode: 'vs', display: new Fighter(ROSTER[0], 0) };
+    this.select = { cursor: [0, 1], locked: [false, false], mode: 'vs' };
     this.mode = 'vs';
     this.curIds = ['jolt', 'anvil'];
     this.match = null;
@@ -76,7 +76,7 @@ class Game {
       this.loserFighter = new Fighter(fighterById(cfg.chars[1 - m.result.winner]), 1);
       this.screenId = SCREEN.RESULT;
     } else if (cfg.screen === 'select') {
-      this.select = { cursor: [0, 3], locked: [true, false], mode: 'vs', display: new Fighter(ROSTER[0], 0) };
+      this.select = { cursor: [0, 3], locked: [true, false], mode: 'vs' };
       this.screenId = SCREEN.SELECT;
     } else {
       this.screenId = SCREEN.TITLE;
@@ -171,14 +171,13 @@ class Game {
       if (left) s.cursor[1] = (s.cursor[1] + ROSTER.length - 1) % ROSTER.length;
       if (right) s.cursor[1] = (s.cursor[1] + 1) % ROSTER.length;
     }
-    s.display = new Fighter(ROSTER[s.cursor[0]], 0);
     const ready = s.mode === 'cpu' ? s.locked[0] : s.locked[0] && s.locked[1];
     if (ready) this._startMatch([ROSTER[s.cursor[0]].id, ROSTER[s.cursor[1]].id], s.mode);
   }
 
   _toSelect(mode) {
     this.mode = mode;
-    this.select = { cursor: [0, 3], locked: [false, false], mode, display: new Fighter(ROSTER[0], 0) };
+    this.select = { cursor: [0, 3], locked: [false, false], mode };
     this.screenId = SCREEN.SELECT;
   }
 
