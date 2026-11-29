@@ -192,6 +192,7 @@ export class Match {
       if (move.super) this.fx.superFlare(ev.x, ev.y, col);
     }
     this.sfx.play(ev.result === 'parry' ? 'parry' : ev.result === 'block' ? 'block' : ev.guardCrush ? 'crush' : move.super ? 'superhit' : 'hit');
+    if (punish) this.sfx.play('punish');
     if (ev.result === 'hit' || ev.result === 'counter' || ev.result === 'throw' || ev.guardCrush) {
       this.combo[i].addHit(ev.damage, punish);
       if (punish) this.stats.punishes[i] += 1;

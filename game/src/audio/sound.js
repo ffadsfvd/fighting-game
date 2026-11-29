@@ -63,6 +63,7 @@ export class SoundBoard {
       case 'burst': this._tone('sawtooth', 300, 900, t, 0.01, 0.25, 0.5); this._noise(t, 0.18, 0.3, 800); break;
       case 'super': this._tone('sawtooth', 110, 220, t, 0.02, 0.35, 0.5); this._tone('square', 220, 440, t + 0.05, 0.02, 0.3, 0.3); break;
       case 'ko': [0, 0.12, 0.24].forEach((o, i) => this._tone('sawtooth', 300 - i * 90, 90 - i * 20, t + o, 0.01, 0.25, 0.5)); break;
+      case 'punish': [0, 0.07].forEach((o, i) => this._tone('square', 520 + i * 260, 780 + i * 260, t + o, 0.004, 0.12, 0.35)); break;
       case 'timeup': this._tone('square', 440, 440, t, 0.01, 0.4, 0.4); break;
       case 'victory': [523, 659, 784, 1047].forEach((f, i) => this._tone('triangle', f, f, t + i * 0.1, 0.02, 0.5, 0.35)); break;
       default: break;
