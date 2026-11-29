@@ -17,6 +17,7 @@ import { drawHowTo } from './ui/how-to-play.js';
 import { drawSettings } from './ui/settings.js';
 import { drawWinner, RESULT_MENU } from './ui/winner-screen.js';
 import { describeState, updateStatus } from './ui/status-line.js';
+import { drawPause } from './ui/pause-overlay.js';
 import { SHOTS } from './shots.js';
 import { Screen } from './engine/canvas.js';
 import { Input } from './engine/input.js';
@@ -94,7 +95,7 @@ class Game {
       this.clock += dt;
       this.input.sample();
       this._handleMenus();
-      if (this.screenId === SCREEN.FIGHT && this.match) {
+      if (this.screenId === SCREEN.FIGHT && this.match && !this.fightPaused) {
         this.accum += dt;
         while (this.accum >= STEP) { this._stepFight(); this.accum -= STEP; }
       }
@@ -145,7 +146,10 @@ class Game {
       if (inp.pressedCode('KeyM')) this.sound.toggleMute();
       if (enter || esc) this.screenId = SCREEN.TITLE;
     } else if (this.screenId === SCREEN.FIGHT) {
-      if (esc) { this.music.stop(); this.screenId = SCREEN.TITLE; this.match = null; }
+      // Esc pauses; Esc again quits to the title, Enter resumes.
+      if (esc && this.fightPaused) { this.fightPaused = false; this.music.stop(); this.screenId = SCREEN.TITLE; this.match = null; }
+      else if (esc) { this.fightPaused = true; this.accum = 0; }
+      else if (enter && this.fightPaused) this.fightPaused = false;
     } else if (this.screenId === SCREEN.RESULT) {
       if (left) this.resultIdx = (this.resultIdx + RESULT_MENU.length - 1) % RESULT_MENU.length;
       if (right) this.resultIdx = (this.resultIdx + 1) % RESULT_MENU.length;
@@ -190,7 +194,7 @@ class Game {
     const kinds = mode === 'cpu' ? ['human', 'cpu'] : ['human', 'human'];
     this.effects = new Effects();
     this.match = new Match(defs, kinds, makeRng(this.seed), this.sound, this.effects);
-    this.accum = 0;
+    this.accum = 0; this.fightPaused = false;
     this.screenId = SCREEN.FIGHT;
     this.sound.ensure(); this.music.start();
   }
@@ -203,6 +207,7 @@ class Game {
     this.screen.begin(this.screenId === SCREEN.FIGHT ? shake : { x: 0, y: 0 });
     if (this.screenId === SCREEN.FIGHT && this.match) {
       drawFightScene(ctx, this.match, this.effects, this.hud, this.clock, true);
+      if (this.fightPaused) drawPause(ctx);
     } else if (this.screenId === SCREEN.TITLE) {
       this._stageBehind(ctx);
       drawTitle(ctx, this.cast, this.titleIdx, this.clock, this.featureLine);
