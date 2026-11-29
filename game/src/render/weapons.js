@@ -34,14 +34,14 @@ export function crystalStaff(ctx, J, H, t, strike) {
     [head[0] - dx * s, head[1] - dy * s], [head[0] - px * s * 0.7, head[1] - py * s * 0.7]], '#9ff7e6');
 }
 
-// A forge hammer on a chain: it hangs by the knee at rest and flies out to the reach tip on a swing.
+// A forge hammer on a chain: it rests on the floor by the lead foot and flies out to the reach tip on a swing.
 export function chainHammer(ctx, J, H, t, strike) {
   const [x, y] = J.fh;
-  const rest = [x + 0.05 * H + Math.sin(t * 3) * 0.01 * H, y + 0.3 * H];
+  const rest = [x + 0.16 * H + Math.sin(t * 3) * 0.008 * H, -0.06 * H];
   const k = strike ? strike.k : 0;
   const head = [lerp(rest[0], strike ? strike.tip[0] : rest[0], k), lerp(rest[1], strike ? strike.tip[1] : rest[1], k)];
   // Chain links between fist and hammer.
-  const n = 9;
+  const n = 12;
   for (let i = 1; i < n; i += 1) {
     const q = i / n, sag = Math.sin(q * Math.PI) * (1 - k) * 0.04 * H;
     const cx = lerp(x, head[0], q), cy = lerp(y, head[1], q) + sag;
@@ -52,7 +52,7 @@ export function chainHammer(ctx, J, H, t, strike) {
   // Hammer head: a steel block with an orange hot band.
   const ang = Math.atan2(head[1] - y, head[0] - x) - Math.PI / 2;
   ctx.save(); ctx.translate(head[0], head[1]); ctx.rotate(ang);
-  const w = 0.13 * H, h = 0.09 * H;
+  const w = 0.17 * H, h = 0.115 * H;
   shape(ctx, [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], '#7d8899');
   ctx.fillStyle = '#ff7a1a'; ctx.fillRect(-w / 2 + 3, -h * 0.12, w - 6, h * 0.24);
   ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(-w / 2 + 4, -h / 2 + 4, w * 0.35, h * 0.2);
