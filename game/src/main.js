@@ -16,6 +16,7 @@ import { drawSelect } from './ui/character-select.js';
 import { drawHowTo } from './ui/how-to-play.js';
 import { drawSettings } from './ui/settings.js';
 import { drawWinner, RESULT_MENU } from './ui/winner-screen.js';
+import { describeState, updateStatus } from './ui/status-line.js';
 import { SHOTS } from './shots.js';
 import { Screen } from './engine/canvas.js';
 import { Input } from './engine/input.js';
@@ -51,6 +52,7 @@ class Game {
     const facts = castFacts(ROSTER);
     this.featureLine = `${facts.fighters} fighters \u00b7 ${facts.moves} moves \u00b7 reach ${(facts.minReach / 100).toFixed(1)}\u2013${(facts.maxReach / 100).toFixed(1)} m \u00b7 best of 3 \u00b7 versus & CPU`;
     window.addEventListener('resize', () => this.screen.resize());
+    this.statusEl = document.getElementById('status');
     window.__volthalla = this;
     if (this.shot && SHOTS[this.shot]) this._setupShot(SHOTS[this.shot]);
   }
@@ -98,6 +100,7 @@ class Game {
       }
     }
     this._draw();
+    updateStatus(this.statusEl, describeState(this.screenId, this.match, this.result));
     requestAnimationFrame((t) => this.frame(t));
   }
 
