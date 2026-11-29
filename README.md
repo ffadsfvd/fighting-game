@@ -25,6 +25,10 @@ Then open http://localhost:8080 in desktop Chrome.
 
 Best of three rounds with a timer, KO and time-out, a winner screen with match stats, and rematch.
 
+The fighters are cartoon characters drawn in code from a pose skeleton (idle, walk, jump, crouch,
+attacks, throw, guard with a shield flash, hit, K.O., victory) with faces that react to the fight. The
+camera zooms in as the fighters close, over a four-layer parallax arena with a cheering crowd.
+
 ## The cast
 
 - **JOLT** — balanced storm-knight, even reach and speed

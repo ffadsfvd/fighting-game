@@ -82,6 +82,8 @@ export class FightHud {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a0c16'; ctx.fillStyle = c.color;
     ctx.font = '900 96px system-ui, sans-serif';
+    const tw = ctx.measureText(c.text).width;
+    if (tw > 760) ctx.scale(760 / tw, 760 / tw);
     ctx.strokeText(c.text, 0, 0); ctx.fillText(c.text, 0, 0);
     ctx.restore();
   }
