@@ -7,8 +7,9 @@ import { ComboCounter } from '../combat/combo-counter.js';
 import { HitStop } from '../combat/hitstop.js';
 import { Callout, calloutForExchange } from '../hud/callout.js';
 import { MoveTracker } from '../combat/move-tracker.js';
+import { checkWallShock } from '../combat/wall-shock.js';
 import { signed } from '../moves/move.js';
-import { activeHitbox, hurtbox, spawnsProjectileThisFrame } from '../combat/hitboxes.js';
+import { activeHitbox, hurtbox, spawnsProjectileThisFrame, separateBodies } from '../combat/hitboxes.js';
 import { resolveExchange } from '../combat/block-and-parry.js';
 import { applyOutcome } from '../combat/damage.js';
 import { makeProjectile, stepProjectile, projectileBox, projectileDead } from '../combat/projectiles.js';
@@ -83,6 +84,7 @@ export class Match {
     this._stepProjectiles(dt);
     this._resolveMelee();
     this._resolveProjectiles();
+    checkWallShock(this.f, this.combo, this.fx, this.sfx, this.callout, this.stats);
     this.timer.tick(dt);
     this.hitstop.tick();
     this._checkEnd();
@@ -96,7 +98,7 @@ export class Match {
       f.faceToward(opp.x);
       f.update(dt, order.intent, opp.x);
     }
-    this._separate();
+    separateBodies(this.f[0], this.f[1]);
   }
 
   _order(i, pads) {
@@ -128,18 +130,6 @@ export class Match {
         this.sfx.play(m.super ? 'super' : m.type === 'throw' ? 'whiff' : 'swing');
         if (m.super) this.callout.show(m.name.toUpperCase(), 40, 4, '#ff8ab0');
       }
-    }
-  }
-
-  _separate() { // bodies never overlap
-    const [a, b] = this.f;
-    const minGap = a.halfW + b.halfW;
-    const dx = b.x - a.x;
-    if (Math.abs(dx) < minGap) {
-      const push = (minGap - Math.abs(dx)) / 2;
-      const dir = dx >= 0 ? 1 : -1;
-      a.x -= dir * push; b.x += dir * push;
-      a.x = Math.max(WALL_LEFT + a.halfW, a.x); b.x = Math.min(WALL_RIGHT - b.halfW, b.x);
     }
   }
 

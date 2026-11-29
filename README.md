@@ -22,6 +22,7 @@ Then open http://localhost:8080 in desktop Chrome.
 - **Player 2**: arrow keys move/jump/crouch · `J` light · `K` heavy · `L` special · right `Shift` block · `U` throw · `M` super
 - **Meter**: 50% buys an EX special (special + block), 100% a super, 50% a burst escape (throw + block while reeling)
 - **The read**: strike beats throw, throw beats block, block beats strike; a parry on the right frame beats all
+- **Walls**: knock a reeling foe into a wall and the dome's tesla pylon shocks them (WALL SHOCK!) for extra damage and a bounce.
 - **Spacing**: every move has its own reach, startup, recovery and on-block frames. Whiff a slow move and
   the other player can punish its recovery (WHIFF PUNISH!); block a heavy and the screen shows how unsafe it was (BLOCKED -12).
 

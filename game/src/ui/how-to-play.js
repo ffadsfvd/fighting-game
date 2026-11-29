@@ -20,6 +20,7 @@ const LINES = [
   ['THE METER', '#ffe14d'],
   ['50% → EX special (special + block)   ·   100% → Super   ·   50% → Burst (throw + block while reeling)', '#cfe6ff'],
   ['Double-tap a direction to dash in or dodge back. Guard bar breaks if you only ever block.', '#9fb0d0'],
+  ['Knock a reeling foe into a wall and the tesla pylon shocks them: WALL SHOCK!', '#8fe8ff'],
 ];
 
 export function drawHowTo(ctx) {

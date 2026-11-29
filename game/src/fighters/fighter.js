@@ -43,6 +43,7 @@ export class Fighter {
     this.poseClock = 0;
     this.launched = false;
     this.lastMoveName = '';
+    this.wallShockCool = 0; // combat/wall-shock.js
     this.inputBuffer = null; // a press waiting for the first free frame (engine/controller.js)
   }
 
