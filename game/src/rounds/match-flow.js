@@ -15,7 +15,7 @@ import { makeProjectile, stepProjectile, projectileBox, projectileDead } from '.
 import { decideHuman, markThrowTech } from '../engine/controller.js';
 import { Cpu } from '../ai/cpu-opponent.js';
 import { boxesOverlap } from '../util/math.js';
-import { ROUNDS_TO_WIN, BURST_COST, FLOOR_Y, WALL_LEFT, WALL_RIGHT, STEP } from '../config.js';
+import { ROUNDS_TO_WIN, MAX_HEALTH, BURST_COST, FLOOR_Y, WALL_LEFT, WALL_RIGHT, STEP } from '../config.js';
 
 const INTRO_FRAMES = 96;
 const ROUND_END_FRAMES = 150;
@@ -59,7 +59,8 @@ export class Match {
 
     if (this.phase === 'intro') {
       this.phaseTimer -= 1;
-      this.callout.show(this.phaseTimer > 40 ? `ROUND ${this.round}` : 'FIGHT!', 20, 5, '#ffe14d');
+      const name = this.wins[0] === ROUNDS_TO_WIN - 1 && this.wins[1] === ROUNDS_TO_WIN - 1 ? 'FINAL ROUND' : `ROUND ${this.round}`;
+      this.callout.show(this.phaseTimer > 40 ? name : 'FIGHT!', 20, 5, '#ffe14d');
       if (this.phaseTimer <= 0) this.phase = 'fight';
       return;
     }
@@ -224,7 +225,8 @@ export class Match {
       this.wins[winner] += 1;
       if (this.f[1 - winner].state !== ST.KO) this.f[1 - winner].state = ST.KO;
     }
-    this.callout.show(reason, ROUND_END_FRAMES, 5, '#ff324f');
+    const perfect = winner >= 0 && this.f[winner].health === MAX_HEALTH;
+    this.callout.show(perfect ? 'PERFECT ' + reason : reason, ROUND_END_FRAMES, 5, '#ff324f');
     this.sfx.play(reason === 'K.O.' ? 'ko' : 'timeup');
   }
 
