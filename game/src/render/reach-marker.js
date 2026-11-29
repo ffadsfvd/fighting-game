@@ -1,4 +1,4 @@
-﻿// Shows the reach of the move a fighter is throwing, in the scene: a faint arc swept from the body's
+// Shows the reach of the move a fighter is throwing, in the scene: a faint arc swept from the body's
 // front edge out to the hitbox tip, a lit bar on the floor of the same length, and the distance in
 // metres at its end. It is drawn from the live move data, so a long staff poke and a short knuckle
 // jab show their real difference.

@@ -12,9 +12,11 @@ const NAMES = [
 export class ComboCounter {
   constructor() { this.hits = 0; this.damage = 0; this.timer = 0; this.best = 0; }
 
-  reset() { this.hits = 0; this.damage = 0; this.timer = 0; }
+  reset() { this.hits = 0; this.damage = 0; this.timer = 0; this.punish = false; }
 
-  addHit(damage) {
+  // punish: the opening hit caught the foe in a whiffed move's recovery.
+  addHit(damage, punish = false) {
+    if (this.hits === 0) this.punish = punish;
     this.hits += 1;
     this.damage += damage;
     this.timer = 48; // frames of grace to continue the combo

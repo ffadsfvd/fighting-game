@@ -84,3 +84,13 @@ export function shape(ctx, pts, color, ink) {
   ctx.fillStyle = color; ctx.fill();
   ctx.lineWidth = OUTLINE; ctx.lineJoin = 'round'; ctx.strokeStyle = ink || pen.ink; ctx.stroke();
 }
+
+// A clenched hand: the fist, a thumb wrapped over the front and two knuckle creases.
+export function hand(ctx, x, y, r, color) {
+  blob(ctx, x, y, r, color);
+  ctx.beginPath(); ctx.ellipse(x + r * 0.15, y + r * 0.35, r * 0.62, r * 0.32, -0.25, 0, Math.PI * 2);
+  ctx.fillStyle = shade(color, -0.08); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = pen.ink; ctx.stroke();
+  ctx.lineWidth = 2.5; ctx.beginPath();
+  ctx.moveTo(x + r * 0.55, y - r * 0.55); ctx.lineTo(x + r * 0.75, y - r * 0.15);
+  ctx.moveTo(x + r * 0.2, y - r * 0.8); ctx.lineTo(x + r * 0.4, y - r * 0.4); ctx.stroke();
+}

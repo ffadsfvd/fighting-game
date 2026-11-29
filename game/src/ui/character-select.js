@@ -1,4 +1,4 @@
-﻿// Character select: the cast as a portrait strip with a cursor for each side, and a detail panel for
+// Character select: the cast as a portrait strip with a cursor for each side, and a detail panel for
 // the fighter P1 is hovering showing its archetype, stat bars (speed, reach, weight) and the full
 // move list with frame data (startup/active/recovery), damage and range, so depth is on screen.
 import { LOGICAL } from '../config.js';
@@ -51,7 +51,7 @@ export function drawSelect(ctx, state, clock) {
   ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '900 56px system-ui, sans-serif';
   ctx.fillText(def.name, tx, panelY + 66);
   ctx.fillStyle = def.palette.accent; ctx.font = 'bold 22px system-ui, sans-serif';
-  ctx.fillText(def.title + '  Â·  ' + def.reachLabel, tx, panelY + 100);
+  ctx.fillText(def.title + '  ·  ' + def.reachLabel, tx, panelY + 100);
   ctx.fillStyle = '#b8c6e0'; ctx.font = '17px system-ui, sans-serif';
   wrap(ctx, def.bio, tx, panelY + 136, 330, 23);
   statBar(ctx, tx, panelY + 270, 320, 'SPEED', def.stats.walkSpeed / 380, '#38e8c6');
@@ -73,7 +73,7 @@ export function drawSelect(ctx, state, clock) {
   });
 
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = 'bold 16px system-ui, sans-serif';
-  ctx.fillText('P1: A/D move Â· F confirm   Â·   P2: â† â†’ move Â· J confirm   Â·   ESC back', W / 2, LOGICAL.height - 20);
+  ctx.fillText('P1: A/D move · F confirm   ·   P2: ← → move · J confirm   ·   ESC back', W / 2, LOGICAL.height - 20);
 }
 
 function cursor(ctx, x, y, size, color, tag, locked) {
@@ -81,7 +81,7 @@ function cursor(ctx, x, y, size, color, tag, locked) {
   ctx.strokeRect(x - 4, y - 4, size + 8, size + 8);
   ctx.fillStyle = color; ctx.fillRect(x - 4, y - 26, 44, 22);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(tag + (locked ? 'âś“' : ''), x, y - 10);
+  ctx.fillText(tag + (locked ? '✓' : ''), x, y - 10);
 }
 
 function wrap(ctx, text, x, y, maxW, lh) {

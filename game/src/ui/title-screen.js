@@ -10,6 +10,7 @@ export function drawTitle(ctx, castFighters, selected, clock, featureLine) {
   // The cast along the floor.
   const spots = [215, 480, 800, 1070], poses = ['idle', 'dash', 'idle', 'special'];
   castFighters.forEach((f, i) => { f.poseClock = clock + i; drawFighterAt(ctx, f, spots[i], 742, 1.3, poses[i], i < 2 ? 1 : -1); });
+  castFighters.forEach((f, i) => nameplate(ctx, f, spots[i], 772));
 
   // Darken behind the title and menu for legibility.
   const shadeTop = ctx.createLinearGradient(0, 0, 0, 420);
@@ -46,5 +47,16 @@ export function drawTitle(ctx, castFighters, selected, clock, featureLine) {
   ctx.fillStyle = '#8fd0ff'; ctx.font = 'bold 19px system-ui, sans-serif';
   ctx.fillText(featureLine, cx, 408);
   ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = 'bold 18px system-ui, sans-serif';
-  if (Math.floor(clock * 2) % 2 === 0) ctx.fillText('ENTER to choose   ·   ↑ ↓ to move', cx, LOGICAL.height - 22);
+  if (Math.floor(clock * 2) % 2 === 0) ctx.fillText('ENTER to choose   ·   ↑ ↓ to move', cx, 440);
+}
+
+// Name and title under each fighter on the title screen.
+function nameplate(ctx, f, x, y) {
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a0c16';
+  ctx.font = '900 30px system-ui, sans-serif'; ctx.lineWidth = 8;
+  ctx.strokeText(f.name, x, y - 8); ctx.fillStyle = '#ffffff'; ctx.fillText(f.name, x, y - 8);
+  ctx.font = 'italic bold 17px system-ui, sans-serif'; ctx.lineWidth = 6;
+  ctx.strokeText(f.def.title, x, y + 14); ctx.fillStyle = f.palette.accent; ctx.fillText(f.def.title, x, y + 14);
+  ctx.restore();
 }

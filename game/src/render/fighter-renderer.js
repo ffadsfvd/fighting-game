@@ -1,4 +1,4 @@
-﻿// Draws a fighter as a full cartoon character, side-on, from its live state: the pose skeleton
+// Draws a fighter as a full cartoon character, side-on, from its live state: the pose skeleton
 // (render/poses.js) is dressed in the fighter's costume (render/costumes.js) with thick outlined
 // limbs, a shaped torso, fists, boots and an expressive face. Fighters are always drawn fully
 // opaque and lit; the face reacts to hits and K.O., and a guard shows a shield flash.
@@ -8,7 +8,7 @@ import { FLOOR_Y } from '../config.js';
 import { poseFor, attackEase } from './poses.js';
 import { LOOKS } from './costumes.js';
 import { drawFace } from './faces.js';
-import { limb, torso, blob, boot, shade, pen, INK } from './body-parts.js';
+import { limb, torso, blob, hand, boot, shade, pen, INK } from './body-parts.js';
 
 function shieldFlash(ctx, H, strength, color) {
   const x = 0.3 * H, top = -0.98 * H, bot = -0.3 * H, w = 0.09 * H;
@@ -62,7 +62,7 @@ export function drawFighter(ctx, f, glowColor, override) {
 
   // Back arm and leg, a shade darker for depth.
   limb(ctx, J.bs, J.be, J.bh, L.arm[0] * H, L.arm[1] * H, shade(c.upperArm, -0.16));
-  blob(ctx, J.bh[0], J.bh[1], L.fist * H, shade(c.fist, -0.16));
+  hand(ctx, J.bh[0], J.bh[1], L.fist * H, shade(c.fist, -0.16));
   const bHip = [J.hip[0] - 0.03 * H, J.hip[1]], fHip = [J.hip[0] + 0.03 * H, J.hip[1]];
   limb(ctx, bHip, J.bk, J.bf, L.leg[0] * H, L.leg[1] * H, shade(c.thigh, -0.12));
   boot(ctx, J.bf, L.foot[0] * H, L.foot[1] * H, shade(c.boot, -0.16));
@@ -89,7 +89,7 @@ export function drawFighter(ctx, f, glowColor, override) {
   if (L.weapon) L.weapon(ctx, J, H, t, override ? null : strikeOf(f));
   limb(ctx, J.fs, J.fe, J.fh, L.arm[0] * H, L.arm[1] * H, c.upperArm);
   limb(ctx, J.fe, J.fe, J.fh, L.arm[1] * H, L.arm[1] * H, c.foreArm);
-  blob(ctx, J.fh[0], J.fh[1], L.fist * H, c.fist);
+  hand(ctx, J.fh[0], J.fh[1], L.fist * H, c.fist);
   if (L.fistGear) L.fistGear(ctx, J.fh, H);
   if (L.shoulder) L.shoulder(ctx, J, H);
 

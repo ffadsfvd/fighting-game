@@ -1,11 +1,12 @@
 // The Volthalla Dome: the stage the fights take place in, drawn in four parallax layers behind the
 // fighters. A night sky under the dome's lattice with a warm and a cool searchlight; the upper stands
 // with a cheering silhouette crowd; the front barrier with its LED rail and two tesla pylons; and the
-// lit arena floor. The palette is darker and calmer than the fighters so they always read first.
+// lit arena floor. Rain, lightning and the nine storm banners come from storm-weather.js. The palette is darker and calmer than the fighters so they always read first.
 import { LOGICAL, FLOOR_Y } from '../config.js';
 import { applyCamera } from '../render/camera.js';
 import { drawCrowdRow, drawCrowdSparkles } from './crowd.js';
 import { drawArenaFloor } from './arena-floor.js';
+import { drawRain, drawLightning, drawStormBanners } from './storm-weather.js';
 
 const X0 = -260, X1 = 1540;
 
@@ -22,13 +23,8 @@ function sky(ctx, clock) {
   // A searchlight each side: warm from the left, cool from the right, sweeping slowly.
   beam(ctx, 120, -40, 0.75 + Math.sin(clock * 0.5) * 0.18, 'rgba(255,160,70,0.16)');
   beam(ctx, 1160, -40, 2.39 + Math.sin(clock * 0.6 + 1) * 0.18, 'rgba(90,200,255,0.16)');
-  // Storm flicker high in the dome.
-  if (Math.floor(clock * 3) % 11 === 0) {
-    ctx.strokeStyle = 'rgba(190,230,255,0.5)'; ctx.lineWidth = 2;
-    ctx.beginPath(); let x = 300 + (Math.floor(clock) * 197) % 700, y = 0; ctx.moveTo(x, y);
-    for (let i = 0; i < 6; i += 1) { x += Math.sin(i * 2.3 + clock) * 30; y += 26; ctx.lineTo(x, y); }
-    ctx.stroke();
-  }
+  drawLightning(ctx, clock);
+  drawRain(ctx, clock);
 }
 
 function beam(ctx, x, y, ang, color) {
@@ -44,12 +40,7 @@ function beam(ctx, x, y, ang, color) {
 
 function upperStands(ctx, clock) {
   ctx.fillStyle = '#120d2a'; ctx.fillRect(X0, 250, X1 - X0, 260);
-  // Hanging banners in the fighters' colours, dimmed.
-  [['#2f6df6', -60], ['#f6324f', 260], ['#7a39d6', 900], ['#ff7a1a', 1220]].forEach(([c, x]) => {
-    ctx.globalAlpha = 0.45; ctx.fillStyle = c;
-    ctx.beginPath(); ctx.moveTo(x, 120); ctx.lineTo(x + 70, 120); ctx.lineTo(x + 70, 230); ctx.lineTo(x + 35, 255); ctx.lineTo(x, 230); ctx.fill();
-    ctx.globalAlpha = 1;
-  });
+  drawStormBanners(ctx, clock, X0, X1);
   drawCrowdSparkles(ctx, clock, 260, 420, 4);
   drawCrowdRow(ctx, clock, 262, 12, '#1d1740', 1, X0, X1);
   drawCrowdRow(ctx, clock, 300, 14, '#221b4a', 2, X0, X1);
@@ -96,6 +87,10 @@ export function drawStage(ctx, clock, cam, flash) {
   sky(ctx, clock);
   layer(ctx, c, 0.3, () => upperStands(ctx, clock));
   layer(ctx, c, 0.6, () => barrier(ctx, clock));
+  // A dark veil over the stands keeps the crowd calm behind the fighters.
+  const veil = ctx.createLinearGradient(0, 0, 0, LOGICAL.height);
+  veil.addColorStop(0, 'rgba(4,4,14,0.35)'); veil.addColorStop(0.6, 'rgba(4,4,14,0.3)'); veil.addColorStop(1, 'rgba(4,4,14,0)');
+  ctx.fillStyle = veil; ctx.fillRect(0, 0, LOGICAL.width, LOGICAL.height);
   layer(ctx, c, 1, () => drawArenaFloor(ctx, clock, X0, X1, FLOOR_Y));
   if (flash > 0) { ctx.fillStyle = `rgba(200,240,255,${Math.min(0.1, flash * 0.012)})`; ctx.fillRect(0, 0, LOGICAL.width, LOGICAL.height); }
 }

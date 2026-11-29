@@ -1,4 +1,4 @@
-﻿// Particle effects: the hit sparks, block flashes, dust puffs and super flares that sell a blow.
+// Particle effects: the hit sparks, block flashes, dust puffs and super flares that sell a blow.
 // The match calls the spawn methods when an exchange lands; the fight scene updates and draws them.
 export class Effects {
   constructor() { this.parts = []; this.rings = []; this.bursts = []; this.labels = []; }

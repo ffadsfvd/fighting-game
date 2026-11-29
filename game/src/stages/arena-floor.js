@@ -36,6 +36,14 @@ export function drawArenaFloor(ctx, clock, x0, x1, floorY) {
   const pulse = 0.55 + Math.sin(clock * 2) * 0.15;
   ctx.strokeStyle = `rgba(108,198,255,${pulse})`; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(WALL_LEFT - 60, floorY + 2); ctx.lineTo(WALL_RIGHT + 60, floorY + 2); ctx.stroke();
+  // Lit range markings: a tick every metre (100 units) out from the centre line, brighter every 2 m.
+  for (let m = -5; m <= 5; m += 1) {
+    const x = 640 + m * 100, major = m % 2 === 0;
+    ctx.fillStyle = m === 0 ? 'rgba(255,225,77,0.75)' : major ? 'rgba(120,220,255,0.6)' : 'rgba(120,220,255,0.3)';
+    ctx.fillRect(x - 2, floorY + 6, 4, major ? 22 : 12);
+  }
+  ctx.fillStyle = 'rgba(120,220,255,0.5)'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'center';
+  for (const m of [-4, -2, 2, 4]) ctx.fillText(Math.abs(m) + ' m', 640 + m * 100, floorY + 44);
   for (const x of [WALL_LEFT - 40, WALL_RIGHT + 40]) {
     ctx.fillStyle = '#16112e'; ctx.fillRect(x - 10, floorY - 70, 20, 76);
     ctx.fillStyle = 'rgba(120,220,255,0.8)'; ctx.fillRect(x - 6, floorY - 64, 12, 6);

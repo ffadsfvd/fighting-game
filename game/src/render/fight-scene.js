@@ -1,4 +1,4 @@
-﻿// Draws one frame of the live fight in back-to-front order: the stage, the projectiles, both
+// Draws one frame of the live fight in back-to-front order: the stage, the projectiles, both
 // fighters, the particle effects, then the HUD on top. The camera centre tracks the midpoint of the
 // two fighters and zooms in as they close, so the parallax background reacts to where the action is.
 import { drawStage } from '../stages/stage.js';

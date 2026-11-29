@@ -1,4 +1,4 @@
-﻿// Applies the outcome of an exchange to both fighters: health, chip, guard meter, super meter, and
+// Applies the outcome of an exchange to both fighters: health, chip, guard meter, super meter, and
 // the knockback/hitstun the fighter's body plays out. Returns an event the HUD, audio and effects
 // read so the number shown is the number dealt.
 import { MAX_GUARD } from '../config.js';

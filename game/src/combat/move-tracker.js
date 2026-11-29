@@ -4,7 +4,7 @@
 import { ST } from '../fighters/fighter.js';
 import { movePhase } from '../moves/move.js';
 
-const PANEL_FRAMES = 170;
+const PANEL_FRAMES = 240;
 const RESULT_LABEL = { hit: 'HIT', counter: 'COUNTER', block: 'BLOCKED', parry: 'PARRIED', throw: 'THROWN', tech: 'TECHED' };
 
 export class MoveTracker {
@@ -25,7 +25,7 @@ export class MoveTracker {
       if (f.state !== ST.ATTACK || !f.move || f.move.proj || f.moveHit || f.whiffed) continue;
       if (movePhase(f.move, f.moveFrame) !== 'recovery') continue;
       f.whiffed = true;
-      if (p && p.move === f.move) p.result = 'WHIFF';
+      if (p && p.move === f.move) { p.result = 'WHIFF'; p.timer = PANEL_FRAMES; }
     }
   }
 

@@ -1,4 +1,4 @@
-﻿// Composes the live HUD from real match state: portraits, names, both health and guard bars, super
+// Composes the live HUD from real match state: portraits, names, both health and guard bars, super
 // meters, round pips and the round clock across the top; the per-player combo readout; the current
 // move's name and range when it lands; the control legend; and one big centred callout.
 import { LOGICAL, MAX_HEALTH } from '../config.js';

@@ -1,4 +1,4 @@
-﻿// The match: two fighters, the round clock, pips, combos, projectiles, hit-stop and the live callout
+// The match: two fighters, the round clock, pips, combos, projectiles, hit-stop and the live callout
 // bound into one step function. It drives the intro announce, the live fight, the round-end freeze
 // and the final result. main.js feeds it input each frame and reads its state to draw and to sound.
 import { Fighter, ST } from '../fighters/fighter.js';
@@ -180,7 +180,7 @@ export class Match {
   _land(i, att, def, move, result) {
     const punish = result !== 'block' && result !== 'parry' && this.moves.isWhiffPunish(def);
     const ev = applyOutcome(att, def, move, result, false);
-    this.moves.landed(i, move, ev, punish);
+    this.moves.landed(i, move, ev, punish || (this.combo[i].punish && this.combo[i].hits > 0));
     this.hitstop.fromEvent(ev);
     const col = move.proj ? move.proj.color : move.super ? '#ff8ab0' : move.ex ? '#b98bff' : '#ffe14d';
     if (ev.result === 'block' && !ev.guardCrush && this.fx.label) this.fx.label(def.x, def.y - def.stats.height - 30, `BLOCK ${signed(move.onBlock)}`, '#8fd0ff');
@@ -193,7 +193,7 @@ export class Match {
     }
     this.sfx.play(ev.result === 'parry' ? 'parry' : ev.result === 'block' ? 'block' : ev.guardCrush ? 'crush' : move.super ? 'superhit' : 'hit');
     if (ev.result === 'hit' || ev.result === 'counter' || ev.result === 'throw' || ev.guardCrush) {
-      this.combo[i].addHit(ev.damage);
+      this.combo[i].addHit(ev.damage, punish);
       this.stats.damage[i] += ev.damage;
       this.stats.longestCombo[i] = Math.max(this.stats.longestCombo[i], this.combo[i].best);
     } else if (ev.result === 'block') { this.stats.blocks[1 - i] += 1; }

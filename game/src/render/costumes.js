@@ -1,4 +1,4 @@
-﻿// The four costumes. Each look sets the body proportions (ANVIL broad and heavy, JOLT a balanced
+// The four costumes. Each look sets the body proportions (ANVIL broad and heavy, JOLT a balanced
 // knight, SURGE slim and quick, HEX a robed mage) and the part colours, and adds its own details:
 // ANVIL's steel pauldron, goggles and beard; JOLT's crested helmet and cape; SURGE's spiky hair and
 // trailing scarf; HEX's tall hood, long hair, robe and crystal staff.
@@ -15,7 +15,7 @@ function hairCap(ctx, hx, hy, r, color, from, to) {
 function wave(t, k) { return Math.sin(t * 7 + k) * 0.03; }
 
 const anvil = {
-  headR: 0.1, shoulderW: 0.44, waistW: 0.29, arm: [0.105, 0.1], leg: [0.115, 0.1], fist: 0.072, foot: [0.12, 0.065],
+  headR: 0.1, shoulderW: 0.46, waistW: 0.3, arm: [0.12, 0.112], leg: [0.128, 0.11], fist: 0.08, foot: [0.12, 0.065],
   c: { torso: '#8a9ab0', upperArm: '#d39f78', foreArm: '#5d6a80', fist: '#c9d3e0', thigh: '#3a3f52', shin: '#2e3344', boot: '#ff7a1a', belt: '#ff7a1a', hair: '#3a2418' },
   chest(ctx, T, J, H) {
     // Riveted chest plate and a heavy belt with a big buckle.
@@ -47,7 +47,7 @@ const anvil = {
 };
 
 const jolt = {
-  headR: 0.11, shoulderW: 0.3, waistW: 0.19, arm: [0.068, 0.062], leg: [0.08, 0.07], fist: 0.055, foot: [0.1, 0.055],
+  headR: 0.11, shoulderW: 0.32, waistW: 0.2, arm: [0.084, 0.076], leg: [0.094, 0.082], fist: 0.066, foot: [0.1, 0.055],
   c: { torso: '#2f6df6', upperArm: '#2f6df6', foreArm: '#1f4fc0', fist: '#ffe14d', thigh: '#24315e', shin: '#2f6df6', boot: '#ffe14d', belt: '#ffe14d', hair: '#1a2740' },
   back(ctx, J, H, t) {
     // Short cape from the shoulders, fluttering behind.
@@ -60,6 +60,16 @@ const jolt = {
     const [hx, hy] = J.hip;
     shape(ctx, [[hx - 0.1 * H, hy - 0.04 * H], [hx + 0.1 * H, hy - 0.04 * H], [hx + 0.1 * H, hy + 0.01 * H], [hx - 0.1 * H, hy + 0.01 * H]], '#ffe14d');
   },
+  shoulder(ctx, J, H) {
+    // Gold storm pauldron with a bolt, and a gauntlet cuff at the wrist.
+    const [x, y] = J.fs;
+    ctx.beginPath(); ctx.arc(x, y + 0.01 * H, 0.07 * H, Math.PI * 0.95, Math.PI * 2.1); ctx.closePath();
+    ctx.fillStyle = '#ffe14d'; ctx.fill(); ctx.lineWidth = OUTLINE; ctx.strokeStyle = pen.ink; ctx.stroke();
+    ctx.fillStyle = '#2f6df6'; ctx.fillRect(x - 0.05 * H, y - 0.012 * H, 0.1 * H, 0.016 * H);
+    const [ex, ey] = J.fe, [hx, hy] = J.fh;
+    const cx = ex + (hx - ex) * 0.62, cy = ey + (hy - ey) * 0.62;
+    blob(ctx, cx, cy, 0.045 * H, '#ffe14d');
+  },
   headgear(ctx, hx, hy, r) {
     // Helmet dome with a brim and a lightning crest.
     shape(ctx, [[hx - r * 0.2, hy - r * 0.95], [hx - r * 0.5, hy - r * 1.75], [hx - r * 0.15, hy - r * 1.45], [hx - r * 0.3, hy - r * 2.05], [hx + r * 0.35, hy - r * 1.0]], '#ffe14d');
@@ -70,7 +80,7 @@ const jolt = {
 };
 
 const surge = {
-  headR: 0.115, shoulderW: 0.24, waistW: 0.15, arm: [0.055, 0.05], leg: [0.068, 0.058], fist: 0.048, foot: [0.095, 0.05],
+  headR: 0.115, shoulderW: 0.26, waistW: 0.16, arm: [0.07, 0.064], leg: [0.08, 0.07], fist: 0.058, foot: [0.095, 0.05],
   c: { torso: '#f6324f', upperArm: '#f6324f', foreArm: '#d79a76', fist: '#ffd23f', thigh: '#2a1030', shin: '#2a1030', boot: '#f6324f', belt: '#ffd23f', hair: '#2a1030' },
   fistGear: voltKnuckles,
   back(ctx, J, H, t) {
@@ -97,7 +107,7 @@ const surge = {
 };
 
 const hex = {
-  headR: 0.11, shoulderW: 0.27, waistW: 0.22, arm: [0.066, 0.07], leg: [0.065, 0.058], fist: 0.048, foot: [0.1, 0.05],
+  headR: 0.11, shoulderW: 0.28, waistW: 0.23, arm: [0.078, 0.082], leg: [0.076, 0.068], fist: 0.054, foot: [0.1, 0.05],
   c: { torso: '#7a39d6', upperArm: '#7a39d6', foreArm: '#5d27b0', fist: '#e2c39a', thigh: '#3d1c78', shin: '#3d1c78', boot: '#38e8c6', belt: '#38e8c6', hair: '#eae6ff' },
   back(ctx, J, H) {
     // Long white hair down the back.

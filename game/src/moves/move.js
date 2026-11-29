@@ -1,4 +1,4 @@
-﻿// A move is frame data plus a hitbox. normalizeMove fills defaults so each fighter file states only
+// A move is frame data plus a hitbox. normalizeMove fills defaults so each fighter file states only
 // what makes its move distinct. Frames are simulation steps (1/60 s). The hitbox { ox, oy, w, h }
 // is placed in front of the fighter (ox measured from the fighter's front edge) while the move is
 // in its active window.
