@@ -26,7 +26,7 @@ Then open http://localhost:8080 in desktop Chrome.
 - **Spacing**: every move has its own reach, startup, recovery and on-block frames. Whiff a slow move and
   the other player can punish its recovery (WHIFF PUNISH!); block a heavy and the screen shows how unsafe it was (BLOCKED -12).
 
-Best of three rounds with a timer, K.O. and time-out, a winner screen with round results and match
+Esc pauses a fight. Best of three rounds with a timer, K.O. and time-out, a winner screen with round results and match
 stats, and rematch.
 
 ## What the screen shows

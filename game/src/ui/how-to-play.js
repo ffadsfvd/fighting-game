@@ -6,6 +6,7 @@ const LINES = [
   ['CONTROLS', '#ffe14d'],
   ['P1  —  move WASD · jump W · crouch S · F light · G heavy · H special · R block · T throw · V super', '#cfe6ff'],
   ['P2  —  move/jump/crouch arrows · J light · K heavy · L special · Right-Shift block · U throw · M super', '#cfe6ff'],
+  ['ESC pauses a fight (ENTER resumes, ESC again quits)', '#9fb0d0'],
   ['', '#fff'],
   ['THE READ', '#ffe14d'],
   ['STRIKE beats THROW  —  a jab stuffs a grab before it lands', '#8affc0'],
