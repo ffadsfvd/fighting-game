@@ -22,8 +22,8 @@ export class FightHud {
     }
     const barW = 440, barH = 26, top = 58, pad = 34;
     // Portraits.
-    drawPortrait(ctx, f[0].palette, pad, top - 6, 58, false);
-    drawPortrait(ctx, f[1].palette, W - pad - 58, top - 6, 58, true);
+    drawPortrait(ctx, f[0].def, pad, top - 8, 64, false, faceOf(f[0]));
+    drawPortrait(ctx, f[1].def, W - pad - 64, top - 8, 64, true, faceOf(f[1]));
     // Health bars.
     drawHealthBar(ctx, pad + 70, top, barW, barH, f[0], this.trail[0], false, f[0].guard);
     drawHealthBar(ctx, W - pad - 70 - barW, top, barW, barH, f[1], this.trail[1], true, f[1].guard);
@@ -86,3 +86,6 @@ export class FightHud {
     ctx.restore();
   }
 }
+
+// The HUD portrait reacts like the fighter's face: pain on a hit, X eyes on a K.O.
+function faceOf(f) { return f.state === 'ko' ? 'ko' : f.state === 'hurt' && !f.blockLock ? 'hurt' : f.state === 'attack' ? 'yell' : 'neutral'; }

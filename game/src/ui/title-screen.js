@@ -1,23 +1,25 @@
 // The title screen: the game's name, the full cast posed along the stage, the menu (Versus, Versus
 // CPU, How to Play, Settings) and a feature line counted from the real roster and move data.
 import { LOGICAL } from '../config.js';
-import { drawFighter } from '../render/fighter-renderer.js';
+import { drawFighterAt } from '../render/fighter-renderer.js';
 
 export const TITLE_MENU = ['VERSUS', 'VERSUS CPU', 'HOW TO PLAY', 'SETTINGS'];
 
 export function drawTitle(ctx, castFighters, selected, clock, featureLine) {
   const W = LOGICAL.width, cx = W / 2;
   // The cast along the floor.
-  const spots = [360, 560, 760, 960];
-  castFighters.forEach((f, i) => { f.poseClock = clock + i; f.x = spots[i]; drawFighter(ctx, f); });
+  const spots = [215, 480, 800, 1070], poses = ['idle', 'dash', 'idle', 'special'];
+  castFighters.forEach((f, i) => { f.poseClock = clock + i; drawFighterAt(ctx, f, spots[i], 742, 1.3, poses[i], i < 2 ? 1 : -1); });
 
-  // Darken for legibility.
-  ctx.fillStyle = 'rgba(8,8,18,0.45)'; ctx.fillRect(0, 0, W, 420);
+  // Darken behind the title and menu for legibility.
+  const shadeTop = ctx.createLinearGradient(0, 0, 0, 420);
+  shadeTop.addColorStop(0, 'rgba(8,8,18,0.7)'); shadeTop.addColorStop(1, 'rgba(8,8,18,0)');
+  ctx.fillStyle = shadeTop; ctx.fillRect(0, 0, W, 420);
 
   // Title.
   ctx.textAlign = 'center';
   ctx.save();
-  ctx.translate(cx, 150);
+  ctx.translate(cx, 126);
   const pulse = 1 + Math.sin(clock * 2) * 0.012;
   ctx.scale(pulse, pulse);
   ctx.font = '900 118px system-ui, sans-serif';
@@ -27,12 +29,12 @@ export function drawTitle(ctx, castFighters, selected, clock, featureLine) {
   ctx.fillStyle = g; ctx.fillText('VOLTHALLA', 0, 0);
   ctx.restore();
   ctx.fillStyle = '#9fd8ff'; ctx.font = 'bold 22px system-ui, sans-serif';
-  ctx.fillText('CLASH OF THE NINE STORMS', cx, 196);
+  ctx.fillText('CLASH OF THE NINE STORMS', cx, 168);
 
   // Menu.
   ctx.font = 'bold 30px system-ui, sans-serif';
   TITLE_MENU.forEach((item, i) => {
-    const y = 272 + i * 46;
+    const y = 226 + i * 44;
     const on = i === selected;
     if (on) {
       ctx.fillStyle = 'rgba(108,198,255,0.18)'; ctx.fillRect(cx - 190, y - 30, 380, 40);
@@ -41,8 +43,8 @@ export function drawTitle(ctx, castFighters, selected, clock, featureLine) {
   });
 
   // Feature line + prompt.
-  ctx.fillStyle = '#8fd0ff'; ctx.font = '16px system-ui, sans-serif';
-  ctx.fillText(featureLine, cx, 474);
+  ctx.fillStyle = '#8fd0ff'; ctx.font = 'bold 19px system-ui, sans-serif';
+  ctx.fillText(featureLine, cx, 408);
   ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = 'bold 18px system-ui, sans-serif';
-  if (Math.floor(clock * 2) % 2 === 0) ctx.fillText('ENTER to choose   ·   ↑ ↓ to move', cx, LOGICAL.height - 40);
+  if (Math.floor(clock * 2) % 2 === 0) ctx.fillText('ENTER to choose   ·   ↑ ↓ to move', cx, LOGICAL.height - 22);
 }

@@ -4,8 +4,10 @@
 // trailing scarf; HEX's tall hood, long hair, robe and crystal staff.
 import { shape, blob, shade, pen, OUTLINE } from './body-parts.js';
 
+// Hair or helmet over the crown and the back of the head, leaving the face clear.
 function hairCap(ctx, hx, hy, r, color, from, to) {
-  ctx.beginPath(); ctx.arc(hx, hy, r * 1.04, from, to); ctx.closePath();
+  ctx.beginPath(); ctx.arc(hx, hy, r * 1.04, from, to);
+  ctx.lineTo(hx + r * 0.25, hy - r * 0.42); ctx.lineTo(hx - r * 0.3, hy - r * 0.1); ctx.lineTo(hx - r * 0.5, hy + r * 0.45); ctx.closePath();
   ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = OUTLINE; ctx.strokeStyle = pen.ink; ctx.stroke();
 }
 
@@ -60,7 +62,7 @@ const jolt = {
     // Helmet dome with a brim and a lightning crest.
     shape(ctx, [[hx - r * 0.2, hy - r * 0.95], [hx - r * 0.5, hy - r * 1.75], [hx - r * 0.15, hy - r * 1.45], [hx - r * 0.3, hy - r * 2.05], [hx + r * 0.35, hy - r * 1.0]], '#ffe14d');
     hairCap(ctx, hx, hy, r, '#2f6df6', Math.PI * 0.82, Math.PI * 1.98);
-    ctx.fillStyle = '#8fd0ff'; ctx.fillRect(hx - r * 0.2, hy - r * 0.42, r * 1.25, r * 0.13);
+    ctx.fillStyle = '#8fd0ff'; ctx.fillRect(hx - r * 0.1, hy - r * 0.74, r * 1.0, r * 0.12);
     blob(ctx, hx - r * 0.38, hy + r * 0.05, r * 0.26, '#ffe14d');
   },
 };
@@ -87,7 +89,7 @@ const surge = {
     const spikes = [[-0.2, -1.0, -1.1, -1.9], [-0.5, -0.8, -1.6, -1.3], [-0.8, -0.4, -1.75, -0.55], [0.2, -1.0, -0.4, -2.0], [0.55, -0.85, 0.1, -1.75]];
     for (const [ax, ay, tx, ty] of spikes) shape(ctx, [[hx + ax * r - r * 0.3, hy + ay * r + r * 0.2], [hx + tx * r, hy + ty * r], [hx + ax * r + r * 0.3, hy + ay * r + r * 0.1]], '#2a1030');
     hairCap(ctx, hx, hy, r, '#2a1030', Math.PI * 0.78, Math.PI * 1.9);
-    ctx.fillStyle = '#ff8ab0'; ctx.fillRect(hx - r * 0.3, hy - r * 0.62, r * 1.2, r * 0.16);
+    ctx.fillStyle = '#ff8ab0'; ctx.fillRect(hx - r * 0.3, hy - r * 0.78, r * 1.2, r * 0.14);
   },
 };
 

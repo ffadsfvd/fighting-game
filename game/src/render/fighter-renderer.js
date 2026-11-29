@@ -74,8 +74,8 @@ export function drawFighter(ctx, f, glowColor, override) {
   limb(ctx, J.chest, J.chest, [J.head[0] - r * 0.2, J.head[1] + r * 0.6], r * 0.8, r * 0.8, f.palette.skin);
   blob(ctx, J.head[0], J.head[1], r, f.palette.skin);
   if (L.underFace) L.underFace(ctx, J.head[0], J.head[1], r);
-  drawFace(ctx, J.head[0], J.head[1], r, expr, c.hair === '#eae6ff' ? '#b9b0dd' : c.hair);
   if (L.headgear) L.headgear(ctx, J.head[0], J.head[1], r, t);
+  drawFace(ctx, J.head[0], J.head[1], r, expr, c.hair === '#eae6ff' ? '#b9b0dd' : c.hair);
 
   // Front arm: sleeve to the elbow, forearm, fist.
   if (L.weapon) L.weapon(ctx, J, H, t);
@@ -98,5 +98,14 @@ export function drawFighter(ctx, f, glowColor, override) {
     shieldFlash(ctx, H, fresh, f.parryTimer > 0 ? '#38e8c6' : '#8fd0ff');
   }
   pen.ink = INK;
+  ctx.restore();
+}
+
+// Draws a fighter standing on floorY at screen x, scaled (menus, select and the victory screen).
+export function drawFighterAt(ctx, f, x, floorY, scale, override, facing = 1) {
+  ctx.save();
+  ctx.translate(x, floorY); ctx.scale(scale, scale); ctx.translate(0, -FLOOR_Y);
+  f.x = 0; f.y = FLOOR_Y; f.facing = facing;
+  drawFighter(ctx, f, null, override);
   ctx.restore();
 }

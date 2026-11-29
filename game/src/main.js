@@ -70,6 +70,7 @@ class Game {
       if (!m.result) m.result = { winner: 0, wins: [...m.wins], stats: m.stats, names: [m.f[0].name, m.f[1].name] };
       this.result = m.result;
       this.winnerFighter = new Fighter(fighterById(cfg.chars[m.result.winner]), 0);
+      this.loserFighter = new Fighter(fighterById(cfg.chars[1 - m.result.winner]), 1);
       this.screenId = SCREEN.RESULT;
     } else if (cfg.screen === 'select') {
       this.select = { cursor: [0, 3], locked: [true, false], mode: 'vs', display: new Fighter(ROSTER[0], 0) };
@@ -103,6 +104,7 @@ class Game {
     if (this.match.phase === 'matchEnd' && this.screenId === SCREEN.FIGHT) {
       this.result = this.match.result;
       this.winnerFighter = new Fighter(fighterById(this.curIds[this.result.winner]), 0);
+      this.loserFighter = new Fighter(fighterById(this.curIds[1 - this.result.winner]), 1);
       this.screenId = SCREEN.RESULT; this.resultIdx = 0; this.music.stop();
     }
   }
@@ -208,7 +210,7 @@ class Game {
     } else if (this.screenId === SCREEN.RESULT && this.result) {
       if (this.match) drawFightScene(ctx, this.match, this.effects, this.hud, this.clock, false);
       else this._stageBehind(ctx);
-      drawWinner(ctx, this.result, this.winnerFighter, this.resultIdx, this.clock);
+      drawWinner(ctx, this.result, this.winnerFighter, this.resultIdx, this.clock, this.loserFighter);
     }
     this.screen.end();
   }

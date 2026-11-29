@@ -33,7 +33,7 @@ export class Effects {
   superFlare(x, y, color) {
     this._spark(x, y, color || '#ff8ab0', 36, 460, 0.6);
     for (let i = 0; i < 2; i += 1) this.rings.push({ x, y, r: 10 + i * 20, vr: 620, life: 0.4, max: 0.4, color: color || '#ff8ab0', w: 5 });
-    this._burst(x, y, 62, '#ff8ab0', 0.45);
+    this._burst(x, y, 52, '#ff8ab0', 0.45);
   }
 
   dust(x, y) { this._spark(x, y + 4, 'rgba(180,180,210,0.7)', 6, 120, 0.3); }
