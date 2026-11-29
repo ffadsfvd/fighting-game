@@ -32,9 +32,9 @@ export class Screen {
     ctx.save();
     ctx.translate(this.ox + (shake ? shake.x : 0), this.oy + (shake ? shake.y : 0));
     ctx.scale(this.scale, this.scale);
-    // Clip to the logical frame so letterbox bars stay clean.
+    // Clip to the logical frame (plus a margin the shake can reveal) so letterbox bars stay clean.
     ctx.beginPath();
-    ctx.rect(0, 0, LOGICAL.width, LOGICAL.height);
+    ctx.rect(-24, -24, LOGICAL.width + 48, LOGICAL.height + 48);
     ctx.clip();
   }
 

@@ -222,7 +222,7 @@ class Game {
 
 // A still version of the stage for menu backdrops, kept here so menus do not import the fight scene.
 import { drawStage } from './stages/stage.js';
-function drawMenuStage(ctx, clock) { drawStage(ctx, clock, 640, 0); }
+function drawMenuStage(ctx, clock) { drawStage(ctx, clock, null, 0); }
 
 const canvas = document.getElementById('game');
 const game = new Game(canvas);

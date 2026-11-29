@@ -1,8 +1,9 @@
 // Draws one frame of the live fight in back-to-front order: the stage, the projectiles, both
 // fighters, the particle effects, then the HUD on top. The camera centre tracks the midpoint of the
-// two fighters so the parallax background reacts to where the action is.
+// two fighters and zooms in as they close, so the parallax background reacts to where the action is.
 import { drawStage } from '../stages/stage.js';
 import { drawFighter } from './fighter-renderer.js';
+import { frameFighters, applyCamera } from './camera.js';
 
 function drawProjectile(ctx, pr, clock) {
   const g = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, pr.w);
@@ -20,12 +21,16 @@ function drawProjectile(ctx, pr, clock) {
 }
 
 export function drawFightScene(ctx, match, effects, hud, clock, showLegend) {
-  const centre = (match.f[0].x + match.f[1].x) / 2;
-  drawStage(ctx, clock, centre, match.hitstop.flash);
+  const cam = frameFighters(match.f[0], match.f[1], match.camera);
+  match.camera = cam;
+  drawStage(ctx, clock, cam, match.hitstop.flash);
+  ctx.save();
+  applyCamera(ctx, cam, 1);
   for (const pr of match.projectiles) drawProjectile(ctx, pr, clock);
-  // Draw the fighter farther back first so the nearer one overlaps cleanly.
-  const order = match.f[0].x <= match.f[1].x ? [1, 0] : [0, 1];
+  // The fighter being hit is drawn first so the attacker's blow lands over it.
+  const order = match.f[0].state === 'hurt' || match.f[0].state === 'ko' ? [0, 1] : [1, 0];
   for (const i of order) drawFighter(ctx, match.f[i], match.f[i].palette.accent);
   effects.draw(ctx);
+  ctx.restore();
   hud.draw(ctx, match, showLegend);
 }

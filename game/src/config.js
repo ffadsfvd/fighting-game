@@ -1,6 +1,6 @@
 // Global constants for VOLTHALLA. The match runs on a fixed timestep; the world is measured in
 // logical units that the camera maps onto the canvas, so the fight looks the same at any size.
-export const LOGICAL = { width: 1280, height: 720 };
+export const LOGICAL = { width: 1280, height: 800 };
 
 // Ground line and the left/right walls that keep fighters on the stage (a ring-out never happens,
 // a cornered fighter instead takes the wall as pressure).

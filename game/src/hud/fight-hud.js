@@ -20,7 +20,7 @@ export class FightHud {
       this.trail[i] += (target - this.trail[i]) * 0.12;
       if (this.trail[i] < target) this.trail[i] = target;
     }
-    const barW = 440, barH = 26, top = 30, pad = 34;
+    const barW = 440, barH = 26, top = 58, pad = 34;
     // Portraits.
     drawPortrait(ctx, f[0].palette, pad, top - 6, 58, false);
     drawPortrait(ctx, f[1].palette, W - pad - 58, top - 6, 58, true);
@@ -28,7 +28,7 @@ export class FightHud {
     drawHealthBar(ctx, pad + 70, top, barW, barH, f[0], this.trail[0], false, f[0].guard);
     drawHealthBar(ctx, W - pad - 70 - barW, top, barW, barH, f[1], this.trail[1], true, f[1].guard);
     // Names.
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 20px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff'; ctx.font = '900 26px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left'; ctx.fillText(f[0].name, pad + 72, top - 12);
     ctx.textAlign = 'right'; ctx.fillText(f[1].name, W - pad - 72, top - 12);
     // Super meters.
@@ -40,8 +40,8 @@ export class FightHud {
     // Timer.
     this._timer(ctx, W / 2, top + 4, match.timer.seconds);
     // Combo readouts.
-    drawComboDisplay(ctx, pad + 80, 150, match.combo[0], 'left');
-    drawComboDisplay(ctx, W - pad - 80, 150, match.combo[1], 'right');
+    drawComboDisplay(ctx, pad + 40, 190, match.combo[0], 'left');
+    drawComboDisplay(ctx, W - pad - 40, 190, match.combo[1], 'right');
     // Move name + range.
     if (match.moveLabel.timer > 0) this._moveLabel(ctx, match.moveLabel, W);
     // Big callout.
@@ -60,14 +60,15 @@ export class FightHud {
 
   _moveLabel(ctx, label, W) {
     const left = label.side === 0;
-    const x = left ? 120 : W - 120;
+    const x = left ? 74 : W - 74;
     ctx.save();
     ctx.globalAlpha = Math.min(1, label.timer / 20);
     ctx.textAlign = left ? 'left' : 'right';
-    ctx.fillStyle = '#ffe14d'; ctx.font = 'bold 22px system-ui, sans-serif';
-    ctx.fillText(label.text, x, 210);
-    ctx.fillStyle = '#9fb0d0'; ctx.font = '15px system-ui, sans-serif';
-    ctx.fillText(`range ${label.reach}`, x, 230);
+    ctx.lineWidth = 6; ctx.strokeStyle = '#0a0c16'; ctx.lineJoin = 'round';
+    ctx.fillStyle = '#ffe14d'; ctx.font = '900 30px system-ui, sans-serif';
+    ctx.strokeText(label.text, x, 262); ctx.fillText(label.text, x, 262);
+    ctx.fillStyle = '#cfe6ff'; ctx.font = 'bold 19px system-ui, sans-serif';
+    ctx.strokeText(`range ${label.reach}`, x, 288); ctx.fillText(`range ${label.reach}`, x, 288);
     ctx.restore();
   }
 
@@ -79,8 +80,8 @@ export class FightHud {
     ctx.scale(scale, scale);
     ctx.globalAlpha = a > 0.85 ? (1 - a) / 0.15 : 1;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 8; ctx.strokeStyle = '#0a0c16'; ctx.fillStyle = c.color;
-    ctx.font = '900 76px system-ui, sans-serif';
+    ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a0c16'; ctx.fillStyle = c.color;
+    ctx.font = '900 96px system-ui, sans-serif';
     ctx.strokeText(c.text, 0, 0); ctx.fillText(c.text, 0, 0);
     ctx.restore();
   }

@@ -1,7 +1,10 @@
 // Particle effects: the hit sparks, block flashes, dust puffs and super flares that sell a blow.
 // The match calls the spawn methods when an exchange lands; the fight scene updates and draws them.
 export class Effects {
-  constructor() { this.parts = []; this.rings = []; }
+  constructor() { this.parts = []; this.rings = []; this.bursts = []; }
+
+  // A jagged star with impact lines radiating out: the frame-freeze look of a clean hit.
+  _burst(x, y, size, color, life) { this.bursts.push({ x, y, size, color, life, max: life, rot: Math.random() * Math.PI }); }
 
   _spark(x, y, color, n, speed, life) {
     for (let i = 0; i < n; i += 1) {
@@ -14,6 +17,7 @@ export class Effects {
   hitSpark(x, y, color, power) {
     this._spark(x, y, color || '#ffe14d', 10 + power * 6, 260 + power * 120, 0.32 + power * 0.04);
     this.rings.push({ x, y, r: 10, vr: 420 + power * 160, life: 0.26, max: 0.26, color: color || '#fff', w: 5 });
+    this._burst(x, y, 30 + power * 12, color || '#ffe14d', 0.2 + power * 0.03);
   }
 
   blockSpark(x, y) {
@@ -28,7 +32,8 @@ export class Effects {
 
   superFlare(x, y, color) {
     this._spark(x, y, color || '#ff8ab0', 36, 460, 0.6);
-    for (let i = 0; i < 3; i += 1) this.rings.push({ x, y, r: 10 + i * 20, vr: 520, life: 0.5, max: 0.5, color: color || '#ff8ab0', w: 6 });
+    for (let i = 0; i < 2; i += 1) this.rings.push({ x, y, r: 10 + i * 20, vr: 620, life: 0.4, max: 0.4, color: color || '#ff8ab0', w: 5 });
+    this._burst(x, y, 62, '#ff8ab0', 0.45);
   }
 
   dust(x, y) { this._spark(x, y + 4, 'rgba(180,180,210,0.7)', 6, 120, 0.3); }
@@ -38,9 +43,12 @@ export class Effects {
     for (const r of this.rings) { r.r += r.vr * dt; r.life -= dt; }
     this.parts = this.parts.filter((p) => p.life > 0);
     this.rings = this.rings.filter((r) => r.life > 0);
+    for (const b of this.bursts) b.life -= dt;
+    this.bursts = this.bursts.filter((b) => b.life > 0);
   }
 
   draw(ctx) {
+    for (const b of this.bursts) drawBurst(ctx, b);
     for (const r of this.rings) {
       ctx.globalAlpha = Math.max(0, r.life / r.max);
       ctx.strokeStyle = r.color; ctx.lineWidth = r.w;
@@ -53,4 +61,28 @@ export class Effects {
     }
     ctx.globalAlpha = 1;
   }
+}
+
+function drawBurst(ctx, b) {
+  const k = Math.max(0, b.life / b.max), s = b.size * (1.15 - k * 0.15);
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+  ctx.globalAlpha = Math.min(1, k * 1.6);
+  // Impact lines.
+  ctx.strokeStyle = '#ffffff'; ctx.lineCap = 'round';
+  for (let i = 0; i < 14; i += 1) {
+    const a = (i / 14) * Math.PI * 2 + (i % 2) * 0.12;
+    ctx.lineWidth = i % 3 === 0 ? 6 : 3;
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * s * 1.05, Math.sin(a) * s * 1.05);
+    ctx.lineTo(Math.cos(a) * s * (i % 2 ? 1.6 : 2.1), Math.sin(a) * s * (i % 2 ? 1.6 : 2.1)); ctx.stroke();
+  }
+  // Star: coloured rim, white core.
+  for (const [scale, col] of [[1, '#0b0a14'], [0.9, b.color], [0.55, '#ffffff']]) {
+    ctx.beginPath();
+    for (let i = 0; i < 20; i += 1) {
+      const a = (i / 20) * Math.PI * 2, r = s * scale * (i % 2 ? 0.48 : 1) * (i % 4 === 0 ? 1.15 : 1);
+      if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  }
+  ctx.restore();
 }

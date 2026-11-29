@@ -1,78 +1,101 @@
-// The Thunderdome: a layered stage with depth. Far skyline, two arcing tesla coils, a bobbing crowd
-// in the stands and a lit arena floor, with an occasional lightning flash. Parallax shifts the back
-// layers against the camera centre so the scene has depth at a glance.
-import { LOGICAL, FLOOR_Y, WALL_LEFT, WALL_RIGHT } from '../config.js';
+// The Volthalla Dome: the stage the fights take place in, drawn in four parallax layers behind the
+// fighters. A night sky under the dome's lattice with a warm and a cool searchlight; the upper stands
+// with a cheering silhouette crowd; the front barrier with its LED rail and two tesla pylons; and the
+// lit arena floor. The palette is darker and calmer than the fighters so they always read first.
+import { LOGICAL, FLOOR_Y } from '../config.js';
+import { applyCamera } from '../render/camera.js';
+import { drawCrowdRow, drawCrowdSparkles } from './crowd.js';
+import { drawArenaFloor } from './arena-floor.js';
 
-function windows(ctx, x, y, w, h, seed) {
-  ctx.fillStyle = 'rgba(140,200,255,0.5)';
-  let s = seed;
-  for (let gy = y + 8; gy < y + h - 6; gy += 16) {
-    for (let gx = x + 6; gx < x + w - 6; gx += 12) {
-      s = (s * 1103515245 + 12345) & 0x7fffffff;
-      if ((s >> 8) % 3 === 0) ctx.fillRect(gx, gy, 6, 9);
-    }
+const X0 = -260, X1 = 1540;
+
+function layer(ctx, cam, factor, draw) { ctx.save(); applyCamera(ctx, cam, factor); draw(); ctx.restore(); }
+
+function sky(ctx, clock) {
+  const g = ctx.createLinearGradient(0, 0, 0, LOGICAL.height);
+  g.addColorStop(0, '#07061a'); g.addColorStop(0.45, '#1a1240'); g.addColorStop(1, '#281a4c');
+  ctx.fillStyle = g; ctx.fillRect(-30, -30, LOGICAL.width + 60, LOGICAL.height + 60);
+  // Dome lattice.
+  ctx.strokeStyle = 'rgba(130,150,255,0.13)'; ctx.lineWidth = 3;
+  for (let k = 0; k < 6; k += 1) { ctx.beginPath(); ctx.ellipse(640, 470, 280 + k * 150, 120 + k * 75, 0, Math.PI, Math.PI * 2); ctx.stroke(); }
+  for (let k = -5; k <= 5; k += 1) { ctx.beginPath(); ctx.moveTo(640, 470); ctx.lineTo(640 + k * 260, -40); ctx.stroke(); }
+  // A searchlight each side: warm from the left, cool from the right, sweeping slowly.
+  beam(ctx, 120, -40, 0.75 + Math.sin(clock * 0.5) * 0.18, 'rgba(255,160,70,0.16)');
+  beam(ctx, 1160, -40, 2.39 + Math.sin(clock * 0.6 + 1) * 0.18, 'rgba(90,200,255,0.16)');
+  // Storm flicker high in the dome.
+  if (Math.floor(clock * 3) % 11 === 0) {
+    ctx.strokeStyle = 'rgba(190,230,255,0.5)'; ctx.lineWidth = 2;
+    ctx.beginPath(); let x = 300 + (Math.floor(clock) * 197) % 700, y = 0; ctx.moveTo(x, y);
+    for (let i = 0; i < 6; i += 1) { x += Math.sin(i * 2.3 + clock) * 30; y += 26; ctx.lineTo(x, y); }
+    ctx.stroke();
   }
 }
 
-export function drawStage(ctx, clock, centreX, flash) {
-  const sky = ctx.createLinearGradient(0, 0, 0, FLOOR_Y + 60);
-  sky.addColorStop(0, '#120a2a');
-  sky.addColorStop(0.5, '#241253');
-  sky.addColorStop(1, '#3a1f6e');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, LOGICAL.width, LOGICAL.height);
+function beam(ctx, x, y, ang, color) {
+  const len = 900, spread = 0.12;
+  const g = ctx.createRadialGradient(x, y, 10, x, y, len);
+  g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(x, y);
+  ctx.lineTo(x + Math.cos(ang - spread) * len, y + Math.sin(ang - spread) * len);
+  ctx.lineTo(x + Math.cos(ang + spread) * len, y + Math.sin(ang + spread) * len);
+  ctx.closePath(); ctx.fill();
+}
 
-  // Arc-reactor sun behind the skyline.
-  const cx = 640 - centreX * 0.02;
-  const g = ctx.createRadialGradient(cx, 210, 20, cx, 210, 260);
-  g.addColorStop(0, 'rgba(120,230,255,0.55)');
-  g.addColorStop(1, 'rgba(120,230,255,0)');
-  ctx.fillStyle = g; ctx.fillRect(cx - 280, -60, 560, 520);
-  ctx.strokeStyle = 'rgba(160,240,255,0.5)'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(cx, 210, 120, 0, Math.PI * 2); ctx.stroke();
+function upperStands(ctx, clock) {
+  ctx.fillStyle = '#120d2a'; ctx.fillRect(X0, 250, X1 - X0, 260);
+  // Hanging banners in the fighters' colours, dimmed.
+  [['#2f6df6', -60], ['#f6324f', 260], ['#7a39d6', 900], ['#ff7a1a', 1220]].forEach(([c, x]) => {
+    ctx.globalAlpha = 0.45; ctx.fillStyle = c;
+    ctx.beginPath(); ctx.moveTo(x, 120); ctx.lineTo(x + 70, 120); ctx.lineTo(x + 70, 230); ctx.lineTo(x + 35, 255); ctx.lineTo(x, 230); ctx.fill();
+    ctx.globalAlpha = 1;
+  });
+  drawCrowdSparkles(ctx, clock, 260, 420, 4);
+  drawCrowdRow(ctx, clock, 262, 12, '#1d1740', 1, X0, X1);
+  drawCrowdRow(ctx, clock, 300, 14, '#221b4a', 2, X0, X1);
+  drawCrowdRow(ctx, clock, 342, 16, '#271f52', 3, X0, X1);
+  drawCrowdRow(ctx, clock, 388, 18, '#2b2258', 4, X0, X1);
+}
 
-  // Far skyline (slow parallax).
-  const px = -centreX * 0.04;
-  ctx.fillStyle = '#160d33';
-  const towers = [[80, 230, 120, 230], [230, 180, 90, 280], [360, 260, 150, 200], [560, 150, 110, 310],
-    [700, 240, 130, 220], [860, 190, 100, 270], [1000, 250, 140, 210], [1160, 200, 90, 260]];
-  for (const [x, y, w, h] of towers) { ctx.fillRect(x + px, y, w, h); windows(ctx, x + px, y, w, h, x * 97 + 13); }
-
-  // Tesla coils (mid layer) with flickering arcs.
-  for (const bx of [210, 1070]) {
-    const x = bx - centreX * 0.07;
-    ctx.fillStyle = '#0c1430';
-    ctx.fillRect(x - 14, 300, 28, 300);
-    ctx.fillStyle = '#2a3f7a';
-    ctx.beginPath(); ctx.ellipse(x, 296, 40, 20, 0, 0, Math.PI * 2); ctx.fill();
-    if ((Math.floor(clock * 8) + bx) % 5 === 0) {
-      ctx.strokeStyle = 'rgba(150,230,255,0.9)'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(x, 290);
-      let lx = x, ly = 290;
-      for (let k = 0; k < 4; k += 1) { lx += (Math.sin(clock * 20 + k) * 40); ly -= 30; ctx.lineTo(lx, ly); }
-      ctx.stroke();
-    }
+function pylon(ctx, x, clock, seed) {
+  ctx.fillStyle = '#0d0a1e'; ctx.fillRect(x - 16, 260, 32, 300);
+  for (let k = 0; k < 5; k += 1) { ctx.fillStyle = '#2a3566'; ctx.beginPath(); ctx.ellipse(x, 290 + k * 16, 30 - k * 3, 7, 0, 0, Math.PI * 2); ctx.fill(); }
+  const g = ctx.createRadialGradient(x, 262, 4, x, 262, 90);
+  g.addColorStop(0, 'rgba(120,220,255,0.55)'); g.addColorStop(1, 'rgba(120,220,255,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, 262, 90, 0, Math.PI * 2); ctx.fill();
+  if ((Math.floor(clock * 7) + seed) % 4 === 0) {
+    ctx.strokeStyle = 'rgba(170,235,255,0.8)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); let lx = x, ly = 262; ctx.moveTo(lx, ly);
+    for (let k = 0; k < 5; k += 1) { lx += Math.sin(clock * 23 + k * 1.7 + seed) * 26; ly -= 22; ctx.lineTo(lx, ly); }
+    ctx.stroke();
   }
+}
 
-  // Crowd stands with bobbing silhouettes and glow sticks.
-  ctx.fillStyle = '#0a0f24';
-  ctx.fillRect(0, 430, LOGICAL.width, 110);
-  for (let i = 0; i < 64; i += 1) {
-    const x = 20 + i * 20;
-    const bob = Math.sin(clock * 3 + i) * 3;
-    ctx.fillStyle = i % 4 === 0 ? '#1d2b55' : '#131d3f';
-    ctx.beginPath(); ctx.arc(x, 500 + bob, 9, 0, Math.PI * 2); ctx.fill();
-    if (i % 5 === 0) { ctx.fillStyle = ['#38e8c6', '#ff8ab0', '#ffe14d'][i % 3]; ctx.fillRect(x - 1, 470 + bob, 3, 24); }
+function barrier(ctx, clock) {
+  drawCrowdRow(ctx, clock, 418, 24, '#150f2c', 7, X0, X1);
+  pylon(ctx, 60, clock, 0); pylon(ctx, 1220, clock, 2);
+  const g = ctx.createLinearGradient(0, 470, 0, 560);
+  g.addColorStop(0, '#221a44'); g.addColorStop(1, '#130e28');
+  ctx.fillStyle = g; ctx.fillRect(X0, 470, X1 - X0, 90);
+  // LED rail chasing along the barrier.
+  for (let x = X0; x < X1; x += 22) {
+    const on = (Math.floor(x / 22 + clock * 10) % 12) < 3;
+    ctx.fillStyle = on ? 'rgba(120,220,255,0.75)' : 'rgba(120,140,255,0.18)';
+    ctx.fillRect(x, 480, 14, 5);
   }
+  // Warm lamps on the barrier for a second light colour.
+  for (const x of [200, 640, 1080]) {
+    const lg = ctx.createRadialGradient(x, 520, 2, x, 520, 70);
+    lg.addColorStop(0, 'rgba(255,170,80,0.5)'); lg.addColorStop(1, 'rgba(255,170,80,0)');
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x, 520, 70, 0, Math.PI * 2); ctx.fill();
+  }
+}
 
-  // Arena floor.
-  const floor = ctx.createLinearGradient(0, FLOOR_Y, 0, LOGICAL.height);
-  floor.addColorStop(0, '#2b2050'); floor.addColorStop(1, '#0d0a1c');
-  ctx.fillStyle = floor; ctx.fillRect(0, FLOOR_Y, LOGICAL.width, LOGICAL.height - FLOOR_Y);
-  ctx.strokeStyle = '#6cc6ff'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(WALL_LEFT - 30, FLOOR_Y); ctx.lineTo(WALL_RIGHT + 30, FLOOR_Y); ctx.stroke();
-  ctx.strokeStyle = 'rgba(108,198,255,0.25)'; ctx.lineWidth = 2;
-  for (let x = WALL_LEFT; x <= WALL_RIGHT; x += 60) { ctx.beginPath(); ctx.moveTo(x, FLOOR_Y + 6); ctx.lineTo(x - 40, LOGICAL.height); ctx.stroke(); }
-
-  if (flash > 0) { ctx.fillStyle = `rgba(200,240,255,${flash * 0.05})`; ctx.fillRect(0, 0, LOGICAL.width, LOGICAL.height); }
+export function drawStage(ctx, clock, cam, flash) {
+  const c = cam && typeof cam === 'object' ? cam : { cx: LOGICAL.width / 2, z: 1 };
+  sky(ctx, clock);
+  layer(ctx, c, 0.3, () => upperStands(ctx, clock));
+  layer(ctx, c, 0.6, () => barrier(ctx, clock));
+  layer(ctx, c, 1, () => drawArenaFloor(ctx, clock, X0, X1, FLOOR_Y));
+  if (flash > 0) { ctx.fillStyle = `rgba(200,240,255,${Math.min(0.1, flash * 0.012)})`; ctx.fillRect(0, 0, LOGICAL.width, LOGICAL.height); }
 }
