@@ -65,7 +65,9 @@ export class Match {
     }
     if (this.phase === 'roundEnd') {
       this.phaseTimer -= 1;
-      if (!this.hitstop.frozen()) { this._stepFighters(dt, pads, true); this._stepProjectiles(dt); }
+      // The K.O. plays out in slow motion for its first second: the world steps at a third of the rate.
+      const slow = this.phaseTimer > ROUND_END_FRAMES - 60 && this.phaseTimer % 3 !== 0;
+      if (!this.hitstop.frozen() && !slow) { this._stepFighters(dt, pads, true); this._stepProjectiles(dt); }
       this.hitstop.tick();
       if (this.phaseTimer <= 0) this._nextRound();
       return;
