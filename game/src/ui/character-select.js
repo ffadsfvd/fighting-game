@@ -1,94 +1,92 @@
-// Character select: the cast as a portrait strip with a cursor for each side, and a detail panel for
-// the fighter P1 is hovering showing its archetype, stat bars (speed, reach, weight) and the full
-// move list with frame data (startup/active/recovery), damage and range, so depth is on screen.
+// Character select: all four fighters side by side as large cards, each with its name and title,
+// reach / speed / power bars and a move list showing every key move's REACH in metres and RECOVERY
+// frames, read from the same move data the fight uses. P1 and P2 cursors frame the cards; a locked
+// pick strikes its victory pose.
 import { LOGICAL } from '../config.js';
 import { ROSTER } from '../fighters/roster.js';
-import { moveTable, buildMovelist } from '../moves/movelist.js';
-import { drawPortrait } from '../hud/portrait.js';
+import { Fighter } from '../fighters/fighter.js';
+import { buildMovelist } from '../moves/movelist.js';
+import { reachMetres, signed } from '../moves/move.js';
 import { drawFighterAt } from '../render/fighter-renderer.js';
+import { roundRect } from '../hud/portrait.js';
 
-const SLOT_LABELS = { light: 'Light', heavy: 'Heavy', special: 'Special', exSpecial: 'EX', super: 'Super', throw: 'Throw', crouch: 'Crouch', air: 'Air' };
+const CARD_W = 300, CARD_H = 676, CARD_Y = 78, GAP = 13;
+const LIST = [['light', 'L'], ['heavy', 'H'], ['special', 'S'], ['crouch', 'Low'], ['throw', 'T']];
+const cardFighters = ROSTER.map((def) => new Fighter(def, 0));
 
-function statBar(ctx, x, y, w, label, ratio, color) {
-  ctx.fillStyle = '#cfe6ff'; ctx.font = 'bold 16px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(label, x, y - 6);
-  ctx.fillStyle = '#1a2038'; ctx.fillRect(x, y, w, 14);
-  ctx.fillStyle = color; ctx.fillRect(x, y, w * Math.min(1, ratio), 14);
+// The longest normal reach in the cast sets the full bar, so the bars compare fighters directly.
+function longestReach(def) { const l = buildMovelist(def); return Math.max(l.light.reach, l.heavy.reach, l.crouch.reach); }
+const MAX_REACH = Math.max(...ROSTER.map(longestReach));
+const MAX_SPEED = Math.max(...ROSTER.map((d) => d.stats.walkSpeed));
+
+function bar(ctx, x, y, w, label, ratio, value, color) {
+  ctx.textAlign = 'left'; ctx.fillStyle = '#cfe6ff'; ctx.font = 'bold 15px system-ui, sans-serif';
+  ctx.fillText(label, x, y + 12);
+  ctx.fillStyle = '#1a2038'; roundRect(ctx, x + 70, y, w - 140, 14, 7); ctx.fill();
+  ctx.fillStyle = color; roundRect(ctx, x + 70, y, Math.max(14, (w - 140) * ratio), 14, 7); ctx.fill();
+  ctx.textAlign = 'right'; ctx.fillStyle = color; ctx.font = '900 17px system-ui, sans-serif';
+  ctx.fillText(value, x + w, y + 13);
+}
+
+function card(ctx, def, f, x, state, i, clock) {
+  const pal = def.palette, list = buildMovelist(def);
+  const p1 = state.cursor[0] === i, p2 = state.cursor[1] === i;
+  ctx.fillStyle = 'rgba(10,12,24,0.86)'; roundRect(ctx, x, CARD_Y, CARD_W, CARD_H, 14); ctx.fill();
+  const spot = ctx.createRadialGradient(x + CARD_W / 2, CARD_Y + 330, 10, x + CARD_W / 2, CARD_Y + 330, 220);
+  spot.addColorStop(0, pal.suit + '66'); spot.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = spot; ctx.fillRect(x, CARD_Y, CARD_W, 380);
+  ctx.strokeStyle = p1 ? '#f6324f' : p2 ? '#38a0ff' : pal.trim; ctx.lineWidth = p1 || p2 ? 6 : 2.5;
+  roundRect(ctx, x, CARD_Y, CARD_W, CARD_H, 14); ctx.stroke();
+  // The fighter, large.
+  f.poseClock = clock * 1.4 + i;
+  const locked = (p1 && state.locked[0]) || (p2 && state.locked[1]);
+  ctx.save(); ctx.beginPath(); roundRect(ctx, x + 3, CARD_Y + 3, CARD_W - 6, 392, 12); ctx.clip();
+  drawFighterAt(ctx, f, x + CARD_W / 2 - 20, CARD_Y + 382, 1.3, locked ? 'victory' : 'idle');
+  ctx.restore();
+  // Name and title.
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 40px system-ui, sans-serif';
+  ctx.fillText(def.name, x + CARD_W / 2, CARD_Y + 432);
+  ctx.fillStyle = pal.accent; ctx.font = 'italic bold 19px system-ui, sans-serif';
+  ctx.fillText(def.title, x + CARD_W / 2, CARD_Y + 458);
+  ctx.fillStyle = '#9fb0d0'; ctx.font = 'bold 14px system-ui, sans-serif';
+  ctx.fillText(def.weapon + '  \u00b7  ' + def.reachLabel, x + CARD_W / 2, CARD_Y + 479);
+  // Stat bars.
+  const r = longestReach(def);
+  bar(ctx, x + 16, CARD_Y + 494, CARD_W - 32, 'REACH', r / MAX_REACH, (r / 100).toFixed(1) + ' m', '#ffe14d');
+  bar(ctx, x + 16, CARD_Y + 516, CARD_W - 32, 'SPEED', def.stats.walkSpeed / MAX_SPEED, String(def.stats.walkSpeed), '#38e8c6');
+  bar(ctx, x + 16, CARD_Y + 538, CARD_W - 32, 'POWER', list.super.damage / 42, String(list.super.damage), '#ff8ab0');
+  // Move list: reach and recovery for each key move.
+  const ty = CARD_Y + 576;
+  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#8fd0ff'; ctx.textAlign = 'left';
+  ctx.fillText('MOVE', x + 16, ty); ctx.textAlign = 'right';
+  ctx.fillText('REACH', x + 190, ty); ctx.fillText('REC', x + 232, ty); ctx.fillText('BLOCK', x + CARD_W - 14, ty);
+  LIST.forEach(([key], k) => {
+    const m = list[key], y = ty + 19 + k * 19;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e6eeff'; ctx.font = 'bold 15px system-ui, sans-serif';
+    ctx.fillText(m.name, x + 16, y);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#ffe14d'; ctx.fillText(reachMetres(m), x + 190, y);
+    ctx.fillStyle = '#cfe6ff'; ctx.fillText(m.recovery + 'f', x + 232, y);
+    ctx.fillStyle = m.onBlock == null ? '#cfe6ff' : m.onBlock >= -5 ? '#8affc0' : '#ff6a6a';
+    ctx.fillText(m.onBlock == null ? '--' : signed(m.onBlock), x + CARD_W - 14, y);
+  });
+  if (p1) tag(ctx, x + 10, CARD_Y - 4, '#f6324f', state.locked[0] ? 'P1 \u2713' : 'P1');
+  if (p2) tag(ctx, x + CARD_W - 74, CARD_Y - 4, '#38a0ff', (state.mode === 'cpu' ? 'CPU' : 'P2') + (state.locked[1] ? ' \u2713' : ''));
+}
+
+function tag(ctx, x, y, color, text) {
+  ctx.fillStyle = color; roundRect(ctx, x, y - 16, 64, 28, 8); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '900 16px system-ui, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(text, x + 32, y + 4);
 }
 
 export function drawSelect(ctx, state, clock) {
   const W = LOGICAL.width;
-  ctx.fillStyle = 'rgba(8,8,18,0.55)'; ctx.fillRect(0, 0, W, LOGICAL.height);
-  ctx.textAlign = 'center'; ctx.fillStyle = '#ffe14d'; ctx.font = '900 44px system-ui, sans-serif';
-  ctx.fillText('CHOOSE YOUR STORM', W / 2, 56);
-
-  // Portrait strip.
-  const size = 100, gap = 26, startX = (W - (ROSTER.length * size + (ROSTER.length - 1) * gap)) / 2, y = 90;
-  ROSTER.forEach((def, i) => {
-    const x = startX + i * (size + gap);
-    drawPortrait(ctx, def, x, y, size, false);
-    ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'bold 18px system-ui, sans-serif';
-    ctx.fillText(def.name, x + size / 2, y + size + 22);
-    // Cursors.
-    if (state.cursor[0] === i) cursor(ctx, x, y, size, '#f6324f', 'P1', state.locked[0]);
-    if (state.cursor[1] === i) cursor(ctx, x, y, size, '#38a0ff', state.mode === 'cpu' ? 'CPU' : 'P2', state.locked[1]);
-  });
-
-  // Detail panel for P1's hover.
-  const def = ROSTER[state.cursor[0]];
-  const panelY = 226, panelH = 506;
-  ctx.fillStyle = 'rgba(10,12,22,0.8)'; ctx.fillRect(40, panelY, W - 80, panelH);
-  ctx.strokeStyle = def.palette.trim; ctx.lineWidth = 3; ctx.strokeRect(40, panelY, W - 80, panelH);
-  const spot = ctx.createRadialGradient(215, panelY + 420, 10, 215, panelY + 420, 260);
-  spot.addColorStop(0, def.palette.accent + '55'); spot.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = spot; ctx.fillRect(42, panelY + 2, 380, panelH - 4);
-
-  // Big fighter render.
-  if (state.display) { state.display.poseClock = clock * 1.5; drawFighterAt(ctx, state.display, 205, panelY + panelH - 26, 1.7, 'idle'); }
-
-  // Name, title, bio, stats.
-  const tx = 410;
-  ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.font = '900 56px system-ui, sans-serif';
-  ctx.fillText(def.name, tx, panelY + 66);
-  ctx.fillStyle = def.palette.accent; ctx.font = 'bold 22px system-ui, sans-serif';
-  ctx.fillText(def.title + '  ·  ' + def.reachLabel, tx, panelY + 100);
-  ctx.fillStyle = '#b8c6e0'; ctx.font = '17px system-ui, sans-serif';
-  wrap(ctx, def.bio, tx, panelY + 136, 330, 23);
-  statBar(ctx, tx, panelY + 270, 320, 'SPEED', def.stats.walkSpeed / 380, '#38e8c6');
-  statBar(ctx, tx, panelY + 322, 320, 'REACH', buildMovelist(def).light.reach / 190, '#ffe14d');
-  statBar(ctx, tx, panelY + 374, 320, 'POWER', def.moves.super.damage / 44, '#ff8ab0');
-  statBar(ctx, tx, panelY + 426, 320, 'WEIGHT', def.stats.weight / 1.4, '#6cc6ff');
-
-  // Move list with frame data.
-  const mx = 790, table = moveTable(def);
-  ctx.fillStyle = '#8fd0ff'; ctx.font = 'bold 18px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText('MOVE', mx, panelY + 48); ctx.fillText('FRAMES', mx + 222, panelY + 48);
-  ctx.fillText('DMG', mx + 318, panelY + 48); ctx.fillText('RANGE', mx + 372, panelY + 48);
-  ctx.font = 'bold 18px system-ui, sans-serif';
-  table.forEach((m, i) => {
-    const ry = panelY + 96 + i * 50;
-    ctx.fillStyle = '#cfe6ff'; ctx.fillText((SLOT_LABELS[m.slot] || m.slot) + ': ' + m.name, mx, ry);
-    ctx.fillStyle = '#b8c6e0'; ctx.fillText(m.frames, mx + 222, ry);
-    ctx.fillText(String(m.damage), mx + 318, ry); ctx.fillStyle = '#ffe14d'; ctx.fillText(String(m.reach), mx + 372, ry);
-  });
-
+  ctx.fillStyle = 'rgba(8,8,18,0.6)'; ctx.fillRect(0, 0, W, LOGICAL.height);
+  ctx.textAlign = 'center'; ctx.fillStyle = '#ffe14d'; ctx.font = '900 40px system-ui, sans-serif';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.strokeStyle = '#0a0c16';
+  ctx.strokeText('CHOOSE YOUR STORM', W / 2, 48); ctx.fillText('CHOOSE YOUR STORM', W / 2, 48);
+  const x0 = (W - (ROSTER.length * CARD_W + (ROSTER.length - 1) * GAP)) / 2;
+  ROSTER.forEach((def, i) => card(ctx, def, cardFighters[i], x0 + i * (CARD_W + GAP), state, i, clock));
   ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = 'bold 16px system-ui, sans-serif';
-  ctx.fillText('P1: A/D move · F confirm   ·   P2: ← → move · J confirm   ·   ESC back', W / 2, LOGICAL.height - 20);
-}
-
-function cursor(ctx, x, y, size, color, tag, locked) {
-  ctx.strokeStyle = color; ctx.lineWidth = locked ? 6 : 3;
-  ctx.strokeRect(x - 4, y - 4, size + 8, size + 8);
-  ctx.fillStyle = color; ctx.fillRect(x - 4, y - 26, 44, 22);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui, sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(tag + (locked ? '✓' : ''), x, y - 10);
-}
-
-function wrap(ctx, text, x, y, maxW, lh) {
-  const words = text.split(' '); let line = '', yy = y;
-  for (const w of words) {
-    if (ctx.measureText(line + w).width > maxW) { ctx.fillText(line, x, yy); line = w + ' '; yy += lh; }
-    else line += w + ' ';
-  }
-  ctx.fillText(line, x, yy);
+  ctx.fillText('P1: A/D move \u00b7 F confirm   \u00b7   P2: \u2190 \u2192 move \u00b7 J confirm   \u00b7   ESC back', W / 2, LOGICAL.height - 18);
 }

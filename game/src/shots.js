@@ -32,6 +32,9 @@ export function punishScript(queue) {
   };
 }
 
+// Holds guard the whole time.
+export function blockScript() { return () => { const o = emptyOrder(); o.intent.block = true; return o; }; }
+
 export function idleScript() { return () => emptyOrder(); }
 
 // Walks to a spacing, then throws one move: used to show a long poke landing at its tip range.
@@ -61,6 +64,13 @@ export const SHOTS = {
     prep(m) { m.phase = 'fight'; m.f[0].x = 420; m.f[1].x = 760; },
     scripts: () => [spacingScript('light', 290), spacingScript('crouch', 300, 2)],
     stop: (m) => m.f[0].state === 'attack' && m.f[0].moveFrame === m.f[0].move.startup + 2,
+    max: 300,
+  },
+  guard: {
+    screen: 'fight', chars: ['jolt', 'anvil'],
+    prep(m) { m.phase = 'fight'; m.wins = [1, 0]; m.round = 2; m.f[0].health = 64; m.f[1].health = 71; m.f[0].meter = 60; m.f[1].meter = 35; m.f[0].x = 520; m.f[1].x = 760; },
+    scripts: () => [blockScript(), spacingScript('heavy', 250)],
+    stop: (m) => m.f[0].state === 'hurt' && m.f[0].blockLock && m.f[0].hurtTimer === m.f[1].moves.heavy.blockstun - 3,
     max: 300,
   },
   select: { screen: 'select' },

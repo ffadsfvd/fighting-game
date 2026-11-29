@@ -10,14 +10,30 @@ import { LOOKS } from './costumes.js';
 import { drawFace } from './faces.js';
 import { limb, torso, blob, hand, boot, shade, pen, INK } from './body-parts.js';
 
+// The guard: a tall curved energy shield in front of the body. strength 1 on a fresh block or in
+// the parry window (with impact rays), a faint outline while simply holding guard.
 function shieldFlash(ctx, H, strength, color) {
-  const x = 0.3 * H, top = -0.98 * H, bot = -0.3 * H, w = 0.09 * H;
+  const x = 0.3 * H, top = -1.02 * H, bot = -0.18 * H, mid = (top + bot) / 2, bulge = 0.14 * H;
   ctx.save();
-  ctx.globalAlpha = 0.25 + 0.55 * strength;
+  ctx.globalAlpha = 0.18 + 0.45 * strength;
   ctx.beginPath();
-  ctx.moveTo(x, top); ctx.lineTo(x + w, top + w); ctx.lineTo(x + w, bot - w); ctx.lineTo(x, bot); ctx.lineTo(x - w * 0.6, bot - w); ctx.lineTo(x - w * 0.6, top + w); ctx.closePath();
+  ctx.moveTo(x - 0.02 * H, top); ctx.quadraticCurveTo(x + bulge * 2, mid, x - 0.02 * H, bot);
+  ctx.quadraticCurveTo(x + bulge * 0.9, mid, x - 0.02 * H, top); ctx.closePath();
   ctx.fillStyle = color; ctx.fill();
-  ctx.globalAlpha = 0.6 + 0.4 * strength; ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  ctx.globalAlpha = 0.5 + 0.5 * strength; ctx.lineWidth = 3 + 4 * strength; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+  // Hex cells across the shield face.
+  ctx.globalAlpha = 0.35 * strength; ctx.lineWidth = 2;
+  for (let k = 0; k < 5; k += 1) {
+    const yy = top + (k + 0.5) * (bot - top) / 5, xx = x + bulge * 0.75;
+    ctx.beginPath(); for (let a = 0; a < 6; a += 1) ctx.lineTo(xx + Math.cos(a * 1.047) * 0.04 * H, yy + Math.sin(a * 1.047) * 0.04 * H); ctx.closePath(); ctx.stroke();
+  }
+  if (strength > 0.5) {
+    ctx.globalAlpha = strength; ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    for (let k = -2; k <= 2; k += 1) {
+      const a = k * 0.32, r0 = 0.3 * H, r1 = 0.42 * H;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r0 - 0.15 * H, mid + Math.sin(a) * r0); ctx.lineTo(x + Math.cos(a) * r1 - 0.15 * H, mid + Math.sin(a) * r1); ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 
@@ -103,7 +119,7 @@ export function drawFighter(ctx, f, glowColor, override) {
 
   // Guard: a hex shield flashes in front, bright on a fresh block or inside the parry window.
   if (!override && (f.state === ST.BLOCK || (f.state === ST.HURT && f.blockLock))) {
-    const fresh = f.parryTimer > 0 ? 1 : f.hitFlash > 0 ? 0.8 : 0.15;
+    const fresh = f.parryTimer > 0 ? 1 : f.state === ST.HURT ? Math.min(1, 0.45 + f.hurtTimer / 10) : 0.15;
     shieldFlash(ctx, H, fresh, f.parryTimer > 0 ? '#38e8c6' : '#8fd0ff');
   }
   pen.ink = INK;

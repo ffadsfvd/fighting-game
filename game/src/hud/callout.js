@@ -21,6 +21,7 @@ export function calloutForExchange(callout, combo, ev, punish) {
   else if (punish) callout.show('WHIFF PUNISH!', 44, 4, '#ff7a1a');
   else if (ev.result === 'counter') callout.show('COUNTER!', 40, 3, '#ffe14d');
   else if (ev.result === 'throw') callout.show('THROW!', 32, 2, '#ff8ab0');
+  else if (ev.result === 'block' && ev.move.onBlock <= -6) callout.show(`BLOCKED ${ev.move.onBlock}`, 36, 2, '#8fd0ff');
   if (combo.punish && combo.hits >= 2) callout.show(`PUNISH! ${combo.hits} HITS`, 40, 5, '#ff7a1a');
   else if (combo.active && combo.hits >= 3) callout.show(`${combo.hits} HIT ${combo.label()}`, 30, 2, '#8fd0ff');
 }

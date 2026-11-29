@@ -183,7 +183,7 @@ export class Match {
     this.moves.landed(i, move, ev, punish || (this.combo[i].punish && this.combo[i].hits > 0));
     this.hitstop.fromEvent(ev);
     const col = move.proj ? move.proj.color : move.super ? '#ff8ab0' : move.ex ? '#b98bff' : '#ffe14d';
-    if (ev.result === 'block' && !ev.guardCrush && this.fx.label) this.fx.label(def.x, def.y - def.stats.height - 30, `BLOCK ${signed(move.onBlock)}`, '#8fd0ff');
+    if (ev.result === 'block' && !ev.guardCrush && move.onBlock > -6 && this.fx.label) this.fx.label(def.x, def.y - def.stats.height - 30, `BLOCK ${signed(move.onBlock)}`, '#8fd0ff');
     if (ev.result === 'parry') this.fx.parryFlash(ev.x, ev.y);
     else if (ev.result === 'block') this.fx.blockSpark(ev.x, ev.y);
     else if (ev.result === 'hit' || ev.result === 'counter' || ev.result === 'throw' || ev.guardCrush) {
