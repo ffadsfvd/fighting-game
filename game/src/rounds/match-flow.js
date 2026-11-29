@@ -38,7 +38,7 @@ export class Match {
     this.projectiles = [];
     this.wins = [0, 0];
     this.round = 1;
-    this.stats = { damage: [0, 0], longestCombo: [0, 0], parries: [0, 0], blocks: [0, 0] };
+    this.stats = { damage: [0, 0], longestCombo: [0, 0], parries: [0, 0], blocks: [0, 0], punishes: [0, 0], rounds: [] };
     this.phase = 'intro';
     this.phaseTimer = INTRO_FRAMES;
     this.moves = new MoveTracker(); // the HUD move panels read this
@@ -194,6 +194,7 @@ export class Match {
     this.sfx.play(ev.result === 'parry' ? 'parry' : ev.result === 'block' ? 'block' : ev.guardCrush ? 'crush' : move.super ? 'superhit' : 'hit');
     if (ev.result === 'hit' || ev.result === 'counter' || ev.result === 'throw' || ev.guardCrush) {
       this.combo[i].addHit(ev.damage, punish);
+      if (punish) this.stats.punishes[i] += 1;
       this.stats.damage[i] += ev.damage;
       this.stats.longestCombo[i] = Math.max(this.stats.longestCombo[i], this.combo[i].best);
     } else if (ev.result === 'block') { this.stats.blocks[1 - i] += 1; }
@@ -215,6 +216,7 @@ export class Match {
     this.phaseTimer = ROUND_END_FRAMES;
     this.roundWinner = winner;
     this.endReason = reason;
+    this.stats.rounds.push({ winner, reason, secs: this.timer.seconds });
     if (winner >= 0) {
       this.wins[winner] += 1;
       if (this.f[1 - winner].state !== ST.KO) this.f[1 - winner].state = ST.KO;

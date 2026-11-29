@@ -7,6 +7,7 @@ export const anvil = {
   name: 'ANVIL',
   title: 'The Foundry Wrecker',
   weapon: 'Chain hammer',
+  winQuote: 'Forged. Hammered. Finished.',
   reachLabel: 'Heavy / Longest reach',
   bio: 'Swings a forge hammer on a chain. Huge reach and damage, but every whiff leaves him open for a long time.',
   palette: { skin: '#caa07e', suit: '#5a6472', trim: '#ff7a1a', hair: '#15181f', accent: '#ffc24d' },

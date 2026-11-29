@@ -7,6 +7,7 @@ export const surge = {
   name: 'SURGE',
   title: 'The Back-Alley Spark',
   weapon: 'Volt knuckles',
+  winQuote: 'Too slow. Way, way too slow.',
   reachLabel: 'Fast / Short reach',
   bio: 'A street brawler in brass volt knuckles. Shortest arms, fastest hands: dash in, stagger with jabs, cash out with Blink Slash.',
   palette: { skin: '#d79a76', suit: '#f6324f', trim: '#ffd23f', hair: '#2a1030', accent: '#ff8ab0' },

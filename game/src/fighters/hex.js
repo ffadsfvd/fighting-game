@@ -7,6 +7,7 @@ export const hex = {
   name: 'HEX',
   title: 'The Arc Hermit',
   weapon: 'Crystal staff',
+  winQuote: 'You stood exactly where I wanted.',
   reachLabel: 'Zoner / Long staff',
   bio: 'A hermit mage with a two-metre crystal staff. Rules the space you want to stand in; weak once you are in her face.',
   palette: { skin: '#e2c39a', suit: '#7a39d6', trim: '#38e8c6', hair: '#eae6ff', accent: '#b98bff' },

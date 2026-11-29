@@ -7,6 +7,7 @@ export const jolt = {
   name: 'JOLT',
   title: 'The Thunder Courier',
   weapon: 'Storm gauntlets',
+  winQuote: 'Signed, sealed, electrified.',
   reachLabel: 'Balanced / Mid reach',
   bio: 'Delivers lightning by hand. Even reach, honest frames: Thunder Clap closes the gap, Thunder Cross swats jumps.',
   palette: { skin: '#e8b48a', suit: '#2f6df6', trim: '#8fd0ff', hair: '#1a2740', accent: '#ffe14d' },
