@@ -18,23 +18,42 @@ Then open http://localhost:8080 in desktop Chrome.
 
 ## Play
 
-- **Player 1** — `WASD` move/jump/crouch · `F` light · `G` heavy · `H` special · `R` block (tap to parry) · `T` throw · `V` super
-- **Player 2** — arrow keys move/jump/crouch · `J` light · `K` heavy · `L` special · right `Shift` block · `U` throw · `M` super
-- **Meter** — 50% buys an EX special (special + block), 100% a super, 50% a burst escape (throw + block while reeling)
-- **The read** — strike beats throw, throw beats block, block beats strike; parry on the right frame beats all
+- **Player 1**: `WASD` move/jump/crouch · `F` light · `G` heavy · `H` special · `R` block (tap to parry) · `T` throw · `V` super
+- **Player 2**: arrow keys move/jump/crouch · `J` light · `K` heavy · `L` special · right `Shift` block · `U` throw · `M` super
+- **Meter**: 50% buys an EX special (special + block), 100% a super, 50% a burst escape (throw + block while reeling)
+- **The read**: strike beats throw, throw beats block, block beats strike; a parry on the right frame beats all
+- **Spacing**: every move has its own reach, startup, recovery and on-block frames. Whiff a slow move and
+  the other player can punish its recovery (WHIFF PUNISH!); block a heavy and the screen shows how unsafe it was (BLOCKED -12).
 
-Best of three rounds with a timer, KO and time-out, a winner screen with match stats, and rematch.
+Best of three rounds with a timer, K.O. and time-out, a winner screen with round results and match
+stats, and rematch.
 
-The fighters are cartoon characters drawn in code from a pose skeleton (idle, walk, jump, crouch,
-attacks, throw, guard with a shield flash, hit, K.O., victory) with faces that react to the fight. The
-camera zooms in as the fighters close, over a four-layer parallax arena with a cheering crowd.
+## What the screen shows
+
+- A **move panel** for each player: the move just thrown, its kind (poke, anti-air, launcher, lunge,
+  sweep, throw), REACH in metres, DAMAGE, STARTUP and RECOVERY frames, ON BLOCK advantage, and how it
+  ended (HIT, COUNTER, BLOCKED, PARRIED, WHIFF, PUNISH). The numbers come from the move data the fight uses;
+  reach is measured from the hitbox itself.
+- A **reach arc** and a floor bar in the scene for the move being thrown, with the distance at its tip,
+  over floor markings every metre.
+- The **storm dome**: rain on the dome glass, lightning, the nine clan banners and a crowd kept dark so
+  the fighters read first. The camera zooms in as the fighters close.
 
 ## The cast
 
-- **JOLT** — balanced storm-knight, even reach and speed
-- **SURGE** — fast short-reach rushdown, fragile if read
-- **ANVIL** — heavy grappler, longest reach, brutal command throw
-- **HEX** — arc-mage zoner, the only projectile in the cast
+| Fighter | Title | Kit | Reach |
+| --- | --- | --- | --- |
+| **JOLT** | The Thunder Courier | storm gauntlets, cape and crested helmet | balanced, 1.1–1.5 m |
+| **SURGE** | The Back-Alley Spark | volt knuckles, scarf, spiked hair | shortest and fastest, 0.7–1.1 m |
+| **ANVIL** | The Foundry Wrecker | chained forge hammer, steel plate, goggles | longest and slowest, 1.7–2.1 m |
+| **HEX** | The Arc Hermit | two-metre crystal staff, hood, robe | long staff pokes and the only projectile |
+
+## Code
+
+Every system has its own folder under `game/src`: `fighters/` (one file per fighter), `moves/`,
+`combat/` (hitboxes, block-and-parry, damage, combo counter, move tracker, hit-stop, projectiles),
+`rounds/`, `ai/`, `hud/`, `render/` (poses, costumes, weapons, faces, reach marker), `stages/`,
+`audio/` and `ui/`. No file is longer than about 250 lines.
 
 ## About
 
