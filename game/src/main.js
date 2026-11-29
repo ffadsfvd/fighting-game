@@ -1,24 +1,25 @@
 // VOLTHALLA — entry point. Wires the systems together: the screen/camera, two-player input, the
 // sound board and music, the match, and the title/select/how-to/settings/result screens. Runs a
 // fixed 60 Hz simulation under a render loop, and serves the deterministic ?shot= screenshot scenes.
-import { SCREEN, STEP, LOGICAL } from './config.js';
-import { Screen } from './engine/canvas.js';
-import { Input } from './engine/input.js';
-import { Fighter } from './fighters/fighter.js';
 import { ROSTER, fighterById } from './fighters/roster.js';
+import { Fighter } from './fighters/fighter.js';
 import { Match } from './rounds/match-flow.js';
-import { Effects } from './render/effects.js';
 import { FightHud } from './hud/fight-hud.js';
+import { drawFightScene } from './render/fight-scene.js';
+import { Effects } from './render/effects.js';
+import { drawStage } from './stages/stage.js';
 import { SoundBoard } from './audio/sound.js';
 import { Music } from './audio/music.js';
-import { makeRng } from './util/rng.js';
-import { drawFightScene } from './render/fight-scene.js';
 import { drawTitle, TITLE_MENU } from './ui/title-screen.js';
 import { drawSelect } from './ui/character-select.js';
 import { drawHowTo } from './ui/how-to-play.js';
 import { drawSettings } from './ui/settings.js';
 import { drawWinner, RESULT_MENU } from './ui/winner-screen.js';
 import { SHOTS } from './shots.js';
+import { Screen } from './engine/canvas.js';
+import { Input } from './engine/input.js';
+import { SCREEN, STEP, LOGICAL } from './config.js';
+import { makeRng } from './util/rng.js';
 
 class Game {
   constructor(canvas) {
@@ -223,7 +224,6 @@ class Game {
 }
 
 // A still version of the stage for menu backdrops, kept here so menus do not import the fight scene.
-import { drawStage } from './stages/stage.js';
 function drawMenuStage(ctx, clock) { drawStage(ctx, clock, null, 0); }
 
 const canvas = document.getElementById('game');
