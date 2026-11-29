@@ -18,6 +18,8 @@ export class HitStop {
     if (ev.counter) f += 3;
     if (ev.result === 'parry') f = HITSTOP_HEAVY;
     this.freeze = Math.max(this.freeze, f);
+    this.at = { x: ev.x, y: ev.y }; // the contact point, for the freeze-frame speed lines
+    this.power = ev.move && ev.move.super ? 3 : ev.counter || f >= HITSTOP_HEAVY ? 2 : 1;
     this.flash = Math.max(this.flash, ev.move && ev.move.super ? 10 : 4);
     this.shake(ev.move && ev.move.super ? 16 : ev.counter ? 11 : 7);
   }

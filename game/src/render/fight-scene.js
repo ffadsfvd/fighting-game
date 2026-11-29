@@ -5,6 +5,7 @@ import { drawStage } from '../stages/stage.js';
 import { drawFighter } from './fighter-renderer.js';
 import { frameFighters, applyCamera } from './camera.js';
 import { drawReachMarker } from './reach-marker.js';
+import { drawImpactLines } from './impact-lines.js';
 
 function drawProjectile(ctx, pr, clock) {
   const g = ctx.createRadialGradient(pr.x, pr.y, 2, pr.x, pr.y, pr.w);
@@ -27,6 +28,7 @@ export function drawFightScene(ctx, match, effects, hud, clock, showLegend) {
   drawStage(ctx, clock, cam, match.hitstop.flash);
   ctx.save();
   applyCamera(ctx, cam, 1);
+  drawImpactLines(ctx, match.hitstop);
   for (const pr of match.projectiles) drawProjectile(ctx, pr, clock);
   drawReachMarker(ctx, match.f[0], 'arc'); drawReachMarker(ctx, match.f[1], 'arc');
   // The fighter being hit is drawn first so the attacker's blow lands over it.
