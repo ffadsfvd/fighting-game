@@ -30,3 +30,17 @@ export function moveTable(fighter) {
     };
   });
 }
+
+// Counts for the title screen's feature line, from the real move data: the number of moves in the
+// cast and the shortest and longest melee reach.
+export function castFacts(roster) {
+  let moves = 0, minReach = Infinity, maxReach = 0;
+  for (const def of roster) {
+    for (const m of Object.values(buildMovelist(def))) {
+      moves += 1;
+      if (m.proj || m.type === 'throw') continue;
+      minReach = Math.min(minReach, m.reach); maxReach = Math.max(maxReach, m.reach);
+    }
+  }
+  return { fighters: roster.length, moves, minReach, maxReach };
+}

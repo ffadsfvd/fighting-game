@@ -4,6 +4,7 @@
 import { ROSTER, fighterById } from './fighters/roster.js';
 import { Fighter } from './fighters/fighter.js';
 import { Match } from './rounds/match-flow.js';
+import { castFacts } from './moves/movelist.js';
 import { FightHud } from './hud/fight-hud.js';
 import { drawFightScene } from './render/fight-scene.js';
 import { Effects } from './render/effects.js';
@@ -47,7 +48,8 @@ class Game {
     this.match = null;
     this.result = null;
     this.winnerFighter = null;
-    this.featureLine = `${ROSTER.length} fighters · ${ROSTER.length * 8} moves · best-of-3 bouts · versus & CPU`;
+    const facts = castFacts(ROSTER);
+    this.featureLine = `${facts.fighters} fighters \u00b7 ${facts.moves} moves \u00b7 reach ${(facts.minReach / 100).toFixed(1)}\u2013${(facts.maxReach / 100).toFixed(1)} m \u00b7 best of 3 \u00b7 versus & CPU`;
     window.addEventListener('resize', () => this.screen.resize());
     window.__volthalla = this;
     if (this.shot && SHOTS[this.shot]) this._setupShot(SHOTS[this.shot]);
