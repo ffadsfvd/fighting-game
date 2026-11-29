@@ -1,5 +1,5 @@
 // How to play: the controls for both players and the core read game (the strike/throw/block
-// triangle, the parry, and what the super meter buys).
+// triangle, the parry, spacing with reach and recovery, and what the super meter buys).
 import { LOGICAL } from '../config.js';
 
 const LINES = [
@@ -13,6 +13,10 @@ const LINES = [
   ['BLOCK beats STRIKE  —  hold block to eat chip instead of the full hit', '#8fd0ff'],
   ['PARRY  —  tap block the instant a hit arrives to negate it and gain meter', '#38e8c6'],
   ['', '#fff'],
+  ['SPACING', '#ffe14d'],
+  ['Each move has its own REACH, STARTUP and RECOVERY: the move panel shows them as it lands.', '#cfe6ff'],
+  ['Whiff a slow move and its recovery can be punished: WHIFF PUNISH! A blocked heavy shows how unsafe it was.', '#ff7a1a'],
+  ['', '#fff'],
   ['THE METER', '#ffe14d'],
   ['50% → EX special (special + block)   ·   100% → Super   ·   50% → Burst (throw + block while reeling)', '#cfe6ff'],
   ['Double-tap a direction to dash in or dodge back. Guard bar breaks if you only ever block.', '#9fb0d0'],
@@ -24,7 +28,7 @@ export function drawHowTo(ctx) {
   ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = '900 46px system-ui, sans-serif';
   ctx.fillText('HOW TO PLAY', W / 2, 90);
   ctx.textAlign = 'left';
-  let y = 160;
+  let y = 150;
   for (const [text, color] of LINES) {
     if (text === '') { y += 14; continue; }
     const header = color === '#ffe14d';
