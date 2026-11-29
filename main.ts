@@ -1,12 +1,8 @@
-// A working best-game-01 entry (Node 22, standard library only): the game is this directory's
-// game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
-// modules, no library and no network request), and the program hands it in. It copies game/ and
-// screenshots/ from beside this file to /output and writes /output/dossier.json, the summary the
-// judge reads, with the vendored make.fun library. A starting point, not a winner: Block Dodger, a
-// plain 2D canvas game where a paddle dodges falling blocks and catches coins, with a title screen,
-// score, lives and levels, game over and restart, flat colours and no sound. Build your own game
-// (any genre, any library you vendor under game/, or none), put your 3 or 4 PNG or JPEG screenshots
-// in screenshots/ (the first by name is the cover) and run it.
+// VOLTHALLA — Clash of the Nine Storms: an original two-player electric fighting game for desktop
+// Chrome (2D canvas, no build step, no network request). This program hands the entry in: it copies
+// game/ and screenshots/ beside this file to /output and writes /output/dossier.json with the
+// vendored make.fun library, the summary the judge reads. Edited for this entry by the author; the
+// dossier-refusal block lower down is the kit's shared code, kept working exactly as the starter's.
 //
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
@@ -21,6 +17,17 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// Sanity-check this entry's own layout before building the dossier, and report the game's size.
+const gameDir = join(here, 'game');
+if (!existsSync(join(gameDir, 'index.html'))) throw new Error('VOLTHALLA: game/index.html is missing');
+if (!existsSync(join(here, 'screenshots'))) throw new Error('VOLTHALLA: screenshots/ is missing');
+const countGameFiles = (dir: string): number => {
+  let n = 0;
+  for (const e of readdirSync(dir, { withFileTypes: true })) n += e.isDirectory() ? countGameFiles(join(dir, e.name)) : 1;
+  return n;
+};
+console.log(`VOLTHALLA: handing in ${countGameFiles(gameDir)} game files to ${out}`);
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });

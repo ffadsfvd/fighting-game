@@ -1,61 +1,44 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Global constants for VOLTHALLA. The match runs on a fixed timestep; the world is measured in
+// logical units that the camera maps onto the canvas, so the fight looks the same at any size.
+export const LOGICAL = { width: 1280, height: 720 };
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+// Ground line and the left/right walls that keep fighters on the stage (a ring-out never happens,
+// a cornered fighter instead takes the wall as pressure).
+export const FLOOR_Y = 596;
+export const WALL_LEFT = 90;
+export const WALL_RIGHT = 1190;
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
-export const STEP = 1 / 60;
+// Fixed simulation step. Frame data below is written in these 60ths of a second.
+export const FPS = 60;
+export const STEP = 1 / FPS;
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
+// Match rules.
+export const ROUND_SECONDS = 60;
+export const ROUNDS_TO_WIN = 2; // best of three
+export const MAX_HEALTH = 100;
+export const MAX_METER = 100;
+export const MAX_GUARD = 100; // guard crush when it empties
+export const EX_COST = 50;
+export const SUPER_COST = 100;
+export const BURST_COST = 50;
+
+// The parry window (frames from pressing block) and the reward it grants.
+export const PARRY_WINDOW = 7;
+export const PARRY_METER = 22;
+
+// Hitstop (freeze frames) scales with damage; screen shake too.
+export const HITSTOP_LIGHT = 4;
+export const HITSTOP_HEAVY = 9;
+export const HITSTOP_SPECIAL = 13;
+
+export const GRAVITY = 2100; // logical units / s^2
+
+// Screen identifiers the whole game shares.
+export const SCREEN = {
+  TITLE: 'title',
+  SELECT: 'select',
+  HOWTO: 'howto',
+  SETTINGS: 'settings',
+  FIGHT: 'fight',
+  RESULT: 'result',
 };
-
-export const LIVES = 3;
-
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
-};
-
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
-};
-
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
-
-export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
-};
-
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';

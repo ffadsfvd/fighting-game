@@ -1,134 +1,229 @@
-// Boot and the one loop: input is read every frame, the world advances in fixed 1/60 s steps
-// (several in a slow frame, none in a fast one), and the renderer paints what is there. The game
-// moves between four screens: title, play, paused and game over.
-//
-// ?seed=N fixes the falling pattern. ?shot=start|play|end (with &seed=N) stages that scene
-// instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { BEST_KEY, LIVES, STEP } from './config.js';
-import { createRandom } from './random.js';
-import { createWorld, EVENT_HIT, EVENT_OVER } from './world.js';
-import { ACTION_CONFIRM, ACTION_PAUSE, createInput } from './input.js';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
-import { stageShot } from './shots.js';
+// VOLTHALLA — entry point. Wires the systems together: the screen/camera, two-player input, the
+// sound board and music, the match, and the title/select/how-to/settings/result screens. Runs a
+// fixed 60 Hz simulation under a render loop, and serves the deterministic ?shot= screenshot scenes.
+import { SCREEN, STEP, LOGICAL } from './config.js';
+import { Screen } from './engine/canvas.js';
+import { Input } from './engine/input.js';
+import { Fighter } from './fighters/fighter.js';
+import { ROSTER, fighterById } from './fighters/roster.js';
+import { Match } from './rounds/match-flow.js';
+import { Effects } from './render/effects.js';
+import { FightHud } from './hud/fight-hud.js';
+import { SoundBoard } from './audio/sound.js';
+import { Music } from './audio/music.js';
+import { makeRng } from './util/rng.js';
+import { drawFightScene } from './render/fight-scene.js';
+import { drawTitle, TITLE_MENU } from './ui/title-screen.js';
+import { drawSelect } from './ui/character-select.js';
+import { drawHowTo } from './ui/how-to-play.js';
+import { drawSettings } from './ui/settings.js';
+import { drawWinner, RESULT_MENU } from './ui/winner-screen.js';
+import { SHOTS } from './shots.js';
 
-/** The longest frame the loop catches up on; a longer stall (a hidden tab) is dropped, not replayed. */
-const MAX_FRAME = 0.25;
+class Game {
+  constructor(canvas) {
+    const q = new URLSearchParams(location.search);
+    this.seed = Number(q.get('seed') || 1) >>> 0;
+    this.shot = q.get('shot');
+    this.rngSeed = this.seed;
+    this.screen = new Screen(canvas);
+    this.input = new Input();
+    this.input.attach(window);
+    this.sound = new SoundBoard();
+    this.music = new Music(this.sound);
+    this.effects = new Effects();
+    this.hud = new FightHud();
+    this.clock = 0;
+    this.accum = 0;
+    this.paused = false;
+    this.cast = ROSTER.map((def) => { const f = new Fighter(def, 0); return f; });
+    this.screenId = SCREEN.TITLE;
+    this.titleIdx = 0;
+    this.resultIdx = 0;
+    this.select = { cursor: [0, 1], locked: [false, false], mode: 'vs', display: new Fighter(ROSTER[0], 0) };
+    this.mode = 'vs';
+    this.curIds = ['jolt', 'anvil'];
+    this.match = null;
+    this.result = null;
+    this.winnerFighter = null;
+    this.featureLine = `${ROSTER.length} fighters · ${ROSTER.length * 8} moves · best-of-3 bouts · versus & CPU`;
+    window.addEventListener('resize', () => this.screen.resize());
+    window.__volthalla = this;
+    if (this.shot && SHOTS[this.shot]) this._setupShot(SHOTS[this.shot]);
+  }
 
-const params = new URLSearchParams(window.location.search);
-const shot = params.get('shot');
-const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
-const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
+  // ---- screenshot scenes ----
+  _setupShot(cfg) {
+    this.paused = true;
+    this.clock = 0.0;
+    if (cfg.screen === 'fight') {
+      const defs = cfg.chars.map(fighterById);
+      const m = new Match(defs, ['script', 'script'], makeRng(this.seed), { play() {} }, this.effects);
+      cfg.prep(m); m.scripts = cfg.scripts();
+      for (let i = 0; i < cfg.max; i += 1) { m.step(STEP, []); this.effects.update(STEP); if (cfg.stop(m)) break; }
+      this.match = m; this.screenId = SCREEN.FIGHT;
+    } else if (cfg.screen === 'result') {
+      const defs = cfg.chars.map(fighterById);
+      const m = new Match(defs, ['cpu', 'cpu'], makeRng(this.seed + 7), { play() {} }, { hitSpark() {}, blockSpark() {}, parryFlash() {}, superFlare() {}, dust() {} });
+      let guard = 0;
+      while (m.phase !== 'matchEnd' && guard < 30000) { m.step(STEP, []); guard += 1; }
+      if (!m.result) m.result = { winner: 0, wins: [...m.wins], stats: m.stats, names: [m.f[0].name, m.f[1].name] };
+      this.result = m.result;
+      this.winnerFighter = new Fighter(fighterById(cfg.chars[m.result.winner]), 0);
+      this.screenId = SCREEN.RESULT;
+    } else if (cfg.screen === 'select') {
+      this.select = { cursor: [0, 3], locked: [true, false], mode: 'vs', display: new Fighter(ROSTER[0], 0) };
+      this.screenId = SCREEN.SELECT;
+    } else {
+      this.screenId = SCREEN.TITLE;
+    }
+  }
+
+  // ---- loop ----
+  frame(ms) {
+    const now = ms / 1000;
+    const dt = this.last == null ? 0 : Math.min(0.05, now - this.last);
+    this.last = now;
+    if (!this.paused) {
+      this.clock += dt;
+      this.input.sample();
+      this._handleMenus();
+      if (this.screenId === SCREEN.FIGHT && this.match) {
+        this.accum += dt;
+        while (this.accum >= STEP) { this._stepFight(); this.accum -= STEP; }
+      }
+    }
+    this._draw();
+    requestAnimationFrame((t) => this.frame(t));
+  }
+
+  _stepFight() {
+    this.match.step(STEP, [this.input.pad(0), this.input.pad(1)]);
+    this.effects.update(STEP);
+    if (this.match.phase === 'matchEnd' && this.screenId === SCREEN.FIGHT) {
+      this.result = this.match.result;
+      this.winnerFighter = new Fighter(fighterById(this.curIds[this.result.winner]), 0);
+      this.screenId = SCREEN.RESULT; this.resultIdx = 0; this.music.stop();
+    }
+  }
+
+  // ---- input per screen ----
+  _handleMenus() {
+    const inp = this.input;
+    const up = inp.pressedCode('ArrowUp') || inp.pressedCode('KeyW');
+    const down = inp.pressedCode('ArrowDown') || inp.pressedCode('KeyS');
+    const left = inp.pressedCode('ArrowLeft');
+    const right = inp.pressedCode('ArrowRight');
+    const enter = inp.pressedCode('Enter') || inp.pressedCode('Space');
+    const esc = inp.pressedCode('Escape');
+
+    if (this.screenId === SCREEN.TITLE) {
+      if (up) this.titleIdx = (this.titleIdx + TITLE_MENU.length - 1) % TITLE_MENU.length;
+      if (down) this.titleIdx = (this.titleIdx + 1) % TITLE_MENU.length;
+      if (enter || inp.pressedCode('KeyF') || inp.pressedCode('KeyJ')) {
+        this.sound.ensure();
+        if (this.titleIdx === 0) this._toSelect('vs');
+        else if (this.titleIdx === 1) this._toSelect('cpu');
+        else if (this.titleIdx === 2) this.screenId = SCREEN.HOWTO;
+        else this.screenId = SCREEN.SETTINGS;
+      }
+    } else if (this.screenId === SCREEN.SELECT) {
+      this._selectInput(inp, left, right, esc);
+    } else if (this.screenId === SCREEN.HOWTO) {
+      if (enter || esc) this.screenId = SCREEN.TITLE;
+    } else if (this.screenId === SCREEN.SETTINGS) {
+      if (left) this.sound.setVolume(Math.max(0, this.sound.volume - 0.1));
+      if (right) this.sound.setVolume(Math.min(1, this.sound.volume + 0.1));
+      if (inp.pressedCode('KeyM')) this.sound.toggleMute();
+      if (enter || esc) this.screenId = SCREEN.TITLE;
+    } else if (this.screenId === SCREEN.FIGHT) {
+      if (esc) { this.music.stop(); this.screenId = SCREEN.TITLE; this.match = null; }
+    } else if (this.screenId === SCREEN.RESULT) {
+      if (left) this.resultIdx = (this.resultIdx + RESULT_MENU.length - 1) % RESULT_MENU.length;
+      if (right) this.resultIdx = (this.resultIdx + 1) % RESULT_MENU.length;
+      if (enter) {
+        if (this.resultIdx === 0) this._startMatch(this.curIds, this.mode);
+        else if (this.resultIdx === 1) this._toSelect(this.mode);
+        else this.screenId = SCREEN.TITLE;
+      }
+    }
+  }
+
+  _selectInput(inp, left, right, esc) {
+    const s = this.select;
+    if (esc) { this.screenId = SCREEN.TITLE; return; }
+    if (!s.locked[0]) {
+      if (inp.pressedCode('KeyA')) s.cursor[0] = (s.cursor[0] + ROSTER.length - 1) % ROSTER.length;
+      if (inp.pressedCode('KeyD')) s.cursor[0] = (s.cursor[0] + 1) % ROSTER.length;
+      if (inp.pressedCode('KeyF')) s.locked[0] = true;
+    }
+    if (!s.locked[1] && s.mode === 'vs') {
+      if (left) s.cursor[1] = (s.cursor[1] + ROSTER.length - 1) % ROSTER.length;
+      if (right) s.cursor[1] = (s.cursor[1] + 1) % ROSTER.length;
+      if (inp.pressedCode('KeyJ')) s.locked[1] = true;
+    }
+    if (s.mode === 'cpu' && !s.locked[1]) {
+      if (left) s.cursor[1] = (s.cursor[1] + ROSTER.length - 1) % ROSTER.length;
+      if (right) s.cursor[1] = (s.cursor[1] + 1) % ROSTER.length;
+    }
+    s.display = new Fighter(ROSTER[s.cursor[0]], 0);
+    const ready = s.mode === 'cpu' ? s.locked[0] : s.locked[0] && s.locked[1];
+    if (ready) this._startMatch([ROSTER[s.cursor[0]].id, ROSTER[s.cursor[1]].id], s.mode);
+  }
+
+  _toSelect(mode) {
+    this.mode = mode;
+    this.select = { cursor: [0, 3], locked: [false, false], mode, display: new Fighter(ROSTER[0], 0) };
+    this.screenId = SCREEN.SELECT;
+  }
+
+  _startMatch(ids, mode) {
+    this.curIds = ids; this.mode = mode;
+    const defs = ids.map(fighterById);
+    const kinds = mode === 'cpu' ? ['human', 'cpu'] : ['human', 'human'];
+    this.effects = new Effects();
+    this.match = new Match(defs, kinds, makeRng(this.seed), this.sound, this.effects);
+    this.accum = 0;
+    this.screenId = SCREEN.FIGHT;
+    this.sound.ensure(); this.music.start();
+  }
+
+  // ---- draw ----
+  _draw() {
+    const ctx = this.screen.ctx;
+    const shake = this.match ? this.match.hitstop.offset(Math.random) : { x: 0, y: 0 };
+    this.screen.begin(this.screenId === SCREEN.FIGHT ? shake : { x: 0, y: 0 });
+    if (this.screenId === SCREEN.FIGHT && this.match) {
+      drawFightScene(ctx, this.match, this.effects, this.hud, this.clock, true);
+    } else if (this.screenId === SCREEN.TITLE) {
+      this._stageBehind(ctx);
+      drawTitle(ctx, this.cast, this.titleIdx, this.clock, this.featureLine);
+    } else if (this.screenId === SCREEN.SELECT) {
+      this._stageBehind(ctx);
+      drawSelect(ctx, this.select, this.clock);
+    } else if (this.screenId === SCREEN.HOWTO) {
+      this._stageBehind(ctx); drawHowTo(ctx);
+    } else if (this.screenId === SCREEN.SETTINGS) {
+      this._stageBehind(ctx); drawSettings(ctx, this.sound.volume, this.sound.muted);
+    } else if (this.screenId === SCREEN.RESULT && this.result) {
+      if (this.match) drawFightScene(ctx, this.match, this.effects, this.hud, this.clock, false);
+      else this._stageBehind(ctx);
+      drawWinner(ctx, this.result, this.winnerFighter, this.resultIdx, this.clock);
+    }
+    this.screen.end();
+  }
+
+  _stageBehind(ctx) {
+    drawMenuStage(ctx, this.clock);
+  }
+
+  start() { requestAnimationFrame((t) => this.frame(t)); }
+}
+
+// A still version of the stage for menu backdrops, kept here so menus do not import the fight scene.
+import { drawStage } from './stages/stage.js';
+function drawMenuStage(ctx, clock) { drawStage(ctx, clock, 640, 0); }
 
 const canvas = document.getElementById('game');
-const status = document.getElementById('status');
-const world = createWorld(createRandom(seed));
-const renderer = createRenderer(canvas);
-
-function readBest() {
-  try {
-    return Number.parseInt(window.localStorage.getItem(BEST_KEY) ?? '0', 10) || 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveBest(value) {
-  try {
-    window.localStorage.setItem(BEST_KEY, String(value));
-  } catch {
-    // Storage can be off (private windows): the best score then lasts this visit only.
-  }
-}
-
-function runShot(name) {
-  const scene = stageShot(name, world);
-  let painted = 0;
-  function paint() {
-    renderer.draw(world.state, scene.screen, scene.best);
-    painted += 1;
-    if (painted < 2) requestAnimationFrame(paint);
-    else window.__shotReady = true;
-  }
-  requestAnimationFrame(paint);
-}
-
-function runGame() {
-  const input = createInput(canvas);
-  let screen = SCREEN_TITLE;
-  let best = readBest();
-  let accumulator = 0;
-  let last = performance.now();
-
-  // Screen readers (and anyone watching the page's text) hear the screen changes and each hit.
-  function announce(message) {
-    status.textContent = message;
-  }
-
-  function startGame() {
-    world.reset();
-    accumulator = 0;
-    screen = SCREEN_PLAY;
-    announce(`Playing. ${LIVES} lives.`);
-  }
-
-  function endGame() {
-    screen = SCREEN_OVER;
-    if (world.state.score > best) {
-      best = world.state.score;
-      saveBest(best);
-    }
-    announce(`Game over. Score ${world.state.score}. Best ${best}.`);
-  }
-
-  function handleActions() {
-    const actions = input.takeActions();
-    if (actions & ACTION_CONFIRM && (screen === SCREEN_TITLE || screen === SCREEN_OVER)) startGame();
-    else if (actions & ACTION_PAUSE && screen === SCREEN_PLAY) {
-      screen = SCREEN_PAUSED;
-      announce('Paused.');
-    } else if (actions & (ACTION_PAUSE | ACTION_CONFIRM) && screen === SCREEN_PAUSED) {
-      screen = SCREEN_PLAY;
-      announce('Playing.');
-    }
-  }
-
-  function step() {
-    if (screen === SCREEN_TITLE) {
-      world.step(STEP, 0, true);
-      return;
-    }
-    const events = world.step(STEP, input.direction(), false);
-    if (events & EVENT_OVER) endGame();
-    else if (events & EVENT_HIT) announce(world.state.lives === 1 ? 'Hit. 1 life left.' : `Hit. ${world.state.lives} lives left.`);
-  }
-
-  function frame(now) {
-    requestAnimationFrame(frame);
-    accumulator += Math.min((now - last) / 1000, MAX_FRAME);
-    last = now;
-    handleActions();
-    if (screen === SCREEN_TITLE || screen === SCREEN_PLAY) {
-      while (accumulator >= STEP && (screen === SCREEN_TITLE || screen === SCREEN_PLAY)) {
-        step();
-        accumulator -= STEP;
-      }
-    } else {
-      accumulator = 0;
-    }
-    renderer.draw(world.state, screen, best);
-  }
-
-  // Leaving the tab pauses a running game rather than letting blocks fall unseen.
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && screen === SCREEN_PLAY) {
-      screen = SCREEN_PAUSED;
-      announce('Paused.');
-    }
-  });
-
-  announce('Block Dodger. Press Space or click to start.');
-  requestAnimationFrame(frame);
-}
-
-if (shot) runShot(shot);
-else runGame();
+const game = new Game(canvas);
+game.start();
