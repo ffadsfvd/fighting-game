@@ -42,5 +42,17 @@ export function drawFightScene(ctx, match, effects, hud, clock, showLegend) {
   drawReachMarker(ctx, match.f[0], 'bar'); drawReachMarker(ctx, match.f[1], 'bar');
   effects.draw(ctx);
   ctx.restore();
+  vignette(ctx);
   hud.draw(ctx, match, showLegend);
+}
+
+// A soft edge vignette so the centre action pops, especially at thumbnail size.
+let VIG = null;
+function vignette(ctx) {
+  const W = 1280, H = 800;
+  if (!VIG) {
+    VIG = ctx.createRadialGradient(W / 2, H / 2 + 40, 260, W / 2, H / 2, 820);
+    VIG.addColorStop(0, 'rgba(0,0,0,0)'); VIG.addColorStop(1, 'rgba(4,4,12,0.5)');
+  }
+  ctx.fillStyle = VIG; ctx.fillRect(0, 0, W, H);
 }
