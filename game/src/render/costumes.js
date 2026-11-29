@@ -1,8 +1,9 @@
-// The four costumes. Each look sets the body proportions (ANVIL broad and heavy, JOLT a balanced
+﻿// The four costumes. Each look sets the body proportions (ANVIL broad and heavy, JOLT a balanced
 // knight, SURGE slim and quick, HEX a robed mage) and the part colours, and adds its own details:
 // ANVIL's steel pauldron, goggles and beard; JOLT's crested helmet and cape; SURGE's spiky hair and
 // trailing scarf; HEX's tall hood, long hair, robe and crystal staff.
 import { shape, blob, shade, pen, OUTLINE } from './body-parts.js';
+import { crystalStaff, chainHammer, voltKnuckles } from './weapons.js';
 
 // Hair or helmet over the crown and the back of the head, leaving the face clear.
 function hairCap(ctx, hx, hy, r, color, from, to) {
@@ -36,6 +37,7 @@ const anvil = {
     ctx.fillStyle = '#20232e'; ctx.fillRect(hx - r * 1.02, hy - r * 0.58, r * 2.0, r * 0.22);
     blob(ctx, hx + r * 0.6, hy - r * 0.5, r * 0.24, '#ffc24d');
   },
+  weapon: chainHammer,
   shoulder(ctx, J, H) {
     const [x, y] = J.fs;
     ctx.beginPath(); ctx.arc(x, y + 0.01 * H, 0.085 * H, Math.PI, Math.PI * 2.05); ctx.closePath();
@@ -70,6 +72,7 @@ const jolt = {
 const surge = {
   headR: 0.115, shoulderW: 0.24, waistW: 0.15, arm: [0.055, 0.05], leg: [0.068, 0.058], fist: 0.048, foot: [0.095, 0.05],
   c: { torso: '#f6324f', upperArm: '#f6324f', foreArm: '#d79a76', fist: '#ffd23f', thigh: '#2a1030', shin: '#2a1030', boot: '#f6324f', belt: '#ffd23f', hair: '#2a1030' },
+  fistGear: voltKnuckles,
   back(ctx, J, H, t) {
     // Long scarf streaming back from the neck.
     const [cx, cy] = J.chest;
@@ -118,18 +121,7 @@ const hex = {
     shape(ctx, [[hx - r * 1.1, hy + r * 0.2], [hx - r * 0.9, hy - r * 1.0], [hx - r * 1.6, hy - r * 2.4], [hx - r * 0.1, hy - r * 1.4], [hx + r * 0.9, hy - r * 0.55], [hx + r * 0.2, hy - r * 0.7], [hx - r * 0.55, hy + r * 0.3]], '#5d27b0');
     ctx.fillStyle = '#38e8c6'; ctx.beginPath(); ctx.arc(hx - r * 1.6, hy - r * 2.4, r * 0.18, 0, 7); ctx.fill();
   },
-  weapon(ctx, J, H, t) {
-    // Crystal staff held upright in the lead hand.
-    const [x, y] = J.fh;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = pen.ink; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(x - 0.02 * H, y + 0.3 * H); ctx.lineTo(x + 0.02 * H, y - 0.34 * H); ctx.stroke();
-    ctx.strokeStyle = '#c99a5b'; ctx.lineWidth = 6; ctx.stroke();
-    const gx = x + 0.02 * H, gy = y - 0.4 * H;
-    const g = ctx.createRadialGradient(gx, gy, 2, gx, gy, 0.12 * H);
-    g.addColorStop(0, 'rgba(56,232,198,0.9)'); g.addColorStop(1, 'rgba(56,232,198,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(gx, gy, 0.12 * H, 0, 7); ctx.fill();
-    shape(ctx, [[gx, gy - 0.07 * H], [gx + 0.035 * H, gy], [gx, gy + 0.06 * H], [gx - 0.035 * H, gy]], '#9ff7e6');
-  },
+  weapon: crystalStaff,
 };
 
 export const LOOKS = { anvil, jolt, surge, hex };

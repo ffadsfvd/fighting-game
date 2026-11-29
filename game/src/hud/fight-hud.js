@@ -1,4 +1,4 @@
-// Composes the live HUD from real match state: portraits, names, both health and guard bars, super
+﻿// Composes the live HUD from real match state: portraits, names, both health and guard bars, super
 // meters, round pips and the round clock across the top; the per-player combo readout; the current
 // move's name and range when it lands; the control legend; and one big centred callout.
 import { LOGICAL, MAX_HEALTH } from '../config.js';
@@ -8,6 +8,7 @@ import { drawSuperMeter } from './super-meter.js';
 import { drawRoundPips } from './round-pips.js';
 import { drawComboDisplay } from './combo-display.js';
 import { drawInputLegend } from './input-legend.js';
+import { drawMovePanel, PANEL_W } from './move-panel.js';
 
 export class FightHud {
   constructor() { this.trail = [1, 1]; }
@@ -31,6 +32,7 @@ export class FightHud {
     ctx.fillStyle = '#fff'; ctx.font = '900 26px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left'; ctx.fillText(f[0].name, pad + 72, top - 12);
     ctx.textAlign = 'right'; ctx.fillText(f[1].name, W - pad - 72, top - 12);
+    this._titles(ctx, f, pad, top, W);
     // Super meters.
     drawSuperMeter(ctx, pad + 70, top + barH + 14, 300, 18, f[0], false);
     drawSuperMeter(ctx, W - pad - 70 - 300, top + barH + 14, 300, 18, f[1], true);
@@ -40,10 +42,11 @@ export class FightHud {
     // Timer.
     this._timer(ctx, W / 2, top + 4, match.timer.seconds);
     // Combo readouts.
-    drawComboDisplay(ctx, pad + 40, 190, match.combo[0], 'left');
-    drawComboDisplay(ctx, W - pad - 40, 190, match.combo[1], 'right');
-    // Move name + range.
-    if (match.moveLabel.timer > 0) this._moveLabel(ctx, match.moveLabel, W);
+    drawComboDisplay(ctx, pad + 40, 372, match.combo[0], 'left');
+    drawComboDisplay(ctx, W - pad - 40, 372, match.combo[1], 'right');
+    // Move panels: the move each player just threw, with reach and frame data.
+    drawMovePanel(ctx, pad, 136, match.moves.panels[0], f[0]);
+    drawMovePanel(ctx, W - pad - PANEL_W, 136, match.moves.panels[1], f[1]);
     // Big callout.
     if (match.callout.active) this._callout(ctx, match.callout, W);
     if (showLegend) drawInputLegend(ctx, W, LOGICAL.height);
@@ -58,18 +61,13 @@ export class FightHud {
     ctx.fillText(String(seconds).padStart(2, '0'), cx, y + 30);
   }
 
-  _moveLabel(ctx, label, W) {
-    const left = label.side === 0;
-    const x = left ? 74 : W - 74;
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, label.timer / 20);
-    ctx.textAlign = left ? 'left' : 'right';
-    ctx.lineWidth = 6; ctx.strokeStyle = '#0a0c16'; ctx.lineJoin = 'round';
-    ctx.fillStyle = '#ffe14d'; ctx.font = '900 30px system-ui, sans-serif';
-    ctx.strokeText(label.text, x, 262); ctx.fillText(label.text, x, 262);
-    ctx.fillStyle = '#cfe6ff'; ctx.font = 'bold 19px system-ui, sans-serif';
-    ctx.strokeText(`range ${label.reach}`, x, 288); ctx.fillText(`range ${label.reach}`, x, 288);
-    ctx.restore();
+  // Each fighter's title beside its name, in the fighter's accent colour.
+  _titles(ctx, f, pad, top, W) {
+    ctx.font = '900 26px system-ui, sans-serif';
+    const w0 = ctx.measureText(f[0].name).width, w1 = ctx.measureText(f[1].name).width;
+    ctx.font = 'italic bold 19px system-ui, sans-serif';
+    ctx.fillStyle = f[0].palette.accent; ctx.textAlign = 'left'; ctx.fillText(f[0].def.title, pad + 84 + w0, top - 13);
+    ctx.fillStyle = f[1].palette.accent; ctx.textAlign = 'right'; ctx.fillText(f[1].def.title, W - pad - 84 - w1, top - 13);
   }
 
   _callout(ctx, c, W) {

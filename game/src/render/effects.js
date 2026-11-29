@@ -1,7 +1,7 @@
-// Particle effects: the hit sparks, block flashes, dust puffs and super flares that sell a blow.
+﻿// Particle effects: the hit sparks, block flashes, dust puffs and super flares that sell a blow.
 // The match calls the spawn methods when an exchange lands; the fight scene updates and draws them.
 export class Effects {
-  constructor() { this.parts = []; this.rings = []; this.bursts = []; }
+  constructor() { this.parts = []; this.rings = []; this.bursts = []; this.labels = []; }
 
   // A jagged star with impact lines radiating out: the frame-freeze look of a clean hit.
   _burst(x, y, size, color, life) { this.bursts.push({ x, y, size, color, life, max: life, rot: Math.random() * Math.PI }); }
@@ -16,8 +16,8 @@ export class Effects {
 
   hitSpark(x, y, color, power) {
     this._spark(x, y, color || '#ffe14d', 10 + power * 6, 260 + power * 120, 0.32 + power * 0.04);
-    this.rings.push({ x, y, r: 10, vr: 420 + power * 160, life: 0.26, max: 0.26, color: color || '#fff', w: 5 });
-    this._burst(x, y, 30 + power * 12, color || '#ffe14d', 0.2 + power * 0.03);
+    this.rings.push({ x, y, r: 8, vr: 300 + power * 90, life: 0.22, max: 0.22, color: color || '#fff', w: 4 });
+    this._burst(x, y, 20 + power * 8, color || '#ffe14d', 0.2 + power * 0.03);
   }
 
   blockSpark(x, y) {
@@ -33,8 +33,11 @@ export class Effects {
   superFlare(x, y, color) {
     this._spark(x, y, color || '#ff8ab0', 36, 460, 0.6);
     for (let i = 0; i < 2; i += 1) this.rings.push({ x, y, r: 10 + i * 20, vr: 620, life: 0.4, max: 0.4, color: color || '#ff8ab0', w: 5 });
-    this._burst(x, y, 52, '#ff8ab0', 0.45);
+    this._burst(x, y, 40, '#ff8ab0', 0.45);
   }
+
+  // Floating text over a fighter, such as BLOCK -6 with the move's real on-block frames.
+  label(x, y, text, color) { this.labels.push({ x, y, text, color, life: 0.9, max: 0.9 }); }
 
   dust(x, y) { this._spark(x, y + 4, 'rgba(180,180,210,0.7)', 6, 120, 0.3); }
 
@@ -45,6 +48,8 @@ export class Effects {
     this.rings = this.rings.filter((r) => r.life > 0);
     for (const b of this.bursts) b.life -= dt;
     this.bursts = this.bursts.filter((b) => b.life > 0);
+    for (const l of this.labels) { l.life -= dt; l.y -= 30 * dt; }
+    this.labels = this.labels.filter((l) => l.life > 0);
   }
 
   draw(ctx) {
@@ -60,6 +65,7 @@ export class Effects {
       ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
+    for (const l of this.labels) drawLabel(ctx, l);
   }
 }
 
@@ -84,5 +90,13 @@ function drawBurst(ctx, b) {
     }
     ctx.closePath(); ctx.fillStyle = col; ctx.fill();
   }
+  ctx.restore();
+}
+function drawLabel(ctx, l) {
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, l.life / l.max * 3);
+  ctx.font = 'italic 900 42px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#0a0c16';
+  ctx.strokeText(l.text, l.x, l.y); ctx.fillStyle = l.color; ctx.fillText(l.text, l.x, l.y);
   ctx.restore();
 }

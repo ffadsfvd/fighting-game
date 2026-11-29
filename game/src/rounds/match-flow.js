@@ -1,11 +1,13 @@
-// The match: two fighters, the round clock, pips, combos, projectiles, hit-stop and the live callout
+﻿// The match: two fighters, the round clock, pips, combos, projectiles, hit-stop and the live callout
 // bound into one step function. It drives the intro announce, the live fight, the round-end freeze
 // and the final result. main.js feeds it input each frame and reads its state to draw and to sound.
 import { Fighter, ST } from '../fighters/fighter.js';
 import { RoundTimer } from './round-timer.js';
 import { ComboCounter } from '../combat/combo-counter.js';
 import { HitStop } from '../combat/hitstop.js';
-import { Callout } from '../hud/callout.js';
+import { Callout, calloutForExchange } from '../hud/callout.js';
+import { MoveTracker } from '../combat/move-tracker.js';
+import { signed } from '../moves/move.js';
 import { activeHitbox, hurtbox, spawnsProjectileThisFrame } from '../combat/hitboxes.js';
 import { resolveExchange } from '../combat/block-and-parry.js';
 import { applyOutcome } from '../combat/damage.js';
@@ -39,7 +41,7 @@ export class Match {
     this.stats = { damage: [0, 0], longestCombo: [0, 0], parries: [0, 0], blocks: [0, 0] };
     this.phase = 'intro';
     this.phaseTimer = INTRO_FRAMES;
-    this.moveLabel = { text: '', reach: 0, side: 0, timer: 0 };
+    this.moves = new MoveTracker(); // the HUD move panels read this
     this.result = null;
     this.roundWinner = -1;
     this.endReason = '';
@@ -53,7 +55,7 @@ export class Match {
   step(dt, pads) {
     this.callout.tick();
     this.combo[0].tick(); this.combo[1].tick();
-    if (this.moveLabel.timer > 0) this.moveLabel.timer -= 1;
+    this.moves.tick(this.f);
 
     if (this.phase === 'intro') {
       this.phaseTimer -= 1;
@@ -119,13 +121,14 @@ export class Match {
     if (action.type === 'move') {
       if (f.startMove(action.key)) {
         const m = f.moves[action.key];
+        this.moves.started(i, m);
         this.sfx.play(m.super ? 'super' : m.type === 'throw' ? 'whiff' : 'swing');
         if (m.super) this.callout.show(m.name.toUpperCase(), 40, 4, '#ff8ab0');
       }
     }
   }
 
-  _separate() {
+  _separate() { // bodies never overlap
     const [a, b] = this.f;
     const minGap = a.halfW + b.halfW;
     const dx = b.x - a.x;
@@ -175,9 +178,12 @@ export class Match {
   }
 
   _land(i, att, def, move, result) {
+    const punish = result !== 'block' && result !== 'parry' && this.moves.isWhiffPunish(def);
     const ev = applyOutcome(att, def, move, result, false);
+    this.moves.landed(i, move, ev, punish);
     this.hitstop.fromEvent(ev);
     const col = move.proj ? move.proj.color : move.super ? '#ff8ab0' : move.ex ? '#b98bff' : '#ffe14d';
+    if (ev.result === 'block' && !ev.guardCrush && this.fx.label) this.fx.label(def.x, def.y - def.stats.height - 30, `BLOCK ${signed(move.onBlock)}`, '#8fd0ff');
     if (ev.result === 'parry') this.fx.parryFlash(ev.x, ev.y);
     else if (ev.result === 'block') this.fx.blockSpark(ev.x, ev.y);
     else if (ev.result === 'hit' || ev.result === 'counter' || ev.result === 'throw' || ev.guardCrush) {
@@ -192,19 +198,8 @@ export class Match {
       this.stats.longestCombo[i] = Math.max(this.stats.longestCombo[i], this.combo[i].best);
     } else if (ev.result === 'block') { this.stats.blocks[1 - i] += 1; }
     else if (ev.result === 'parry') { this.stats.parries[1 - i] += 1; }
-    this._calloutFor(i, ev);
-    if (ev.result !== 'whiff' && ev.result !== 'tech') this.moveLabel = { text: move.name, reach: move.reach, side: i, timer: 52 };
+    calloutForExchange(this.callout, this.combo[i], ev, punish);
     if (ev.ko) this._roundOver(i, 'K.O.');
-  }
-
-  _calloutFor(i, ev) {
-    if (ev.ko) return;
-    if (ev.guardCrush) this.callout.show('GUARD CRUSH!', 40, 3, '#ff7a1a');
-    else if (ev.result === 'parry') this.callout.show('PARRY!', 40, 4, '#38e8c6');
-    else if (ev.result === 'counter') this.callout.show('COUNTER!', 40, 3, '#ffe14d');
-    else if (ev.result === 'throw') this.callout.show('THROW!', 32, 2, '#ff8ab0');
-    const c = this.combo[i];
-    if (c.active && c.hits >= 3) this.callout.show(`${c.hits} HIT ${c.label()}`, 30, 2, '#8fd0ff');
   }
 
   _checkEnd() {

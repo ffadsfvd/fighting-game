@@ -1,11 +1,11 @@
-// Draws a fighter as a full cartoon character, side-on, from its live state: the pose skeleton
+﻿// Draws a fighter as a full cartoon character, side-on, from its live state: the pose skeleton
 // (render/poses.js) is dressed in the fighter's costume (render/costumes.js) with thick outlined
 // limbs, a shaped torso, fists, boots and an expressive face. Fighters are always drawn fully
 // opaque and lit; the face reacts to hits and K.O., and a guard shows a shield flash.
 import { ST } from '../fighters/fighter.js';
 import { movePhase } from '../moves/move.js';
 import { FLOOR_Y } from '../config.js';
-import { poseFor } from './poses.js';
+import { poseFor, attackEase } from './poses.js';
 import { LOOKS } from './costumes.js';
 import { drawFace } from './faces.js';
 import { limb, torso, blob, boot, shade, pen, INK } from './body-parts.js';
@@ -19,6 +19,14 @@ function shieldFlash(ctx, H, strength, color) {
   ctx.fillStyle = color; ctx.fill();
   ctx.globalAlpha = 0.6 + 0.4 * strength; ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke();
   ctx.restore();
+}
+
+// Where a melee move's hitbox tip sits (fighter-local, facing right) and how far into the swing it is,
+// so a staff or chain weapon extends exactly as far as the move reaches.
+function strikeOf(f) {
+  if (f.state !== ST.ATTACK || !f.move || f.move.proj || f.move.type === 'throw') return null;
+  const m = f.move.hit;
+  return { tip: [f.halfW + m.ox + m.w - 10, m.oy + m.h / 2], k: attackEase(f), active: movePhase(f.move, f.moveFrame) === 'active' };
 }
 
 function scaled(joints, H) {
@@ -78,10 +86,11 @@ export function drawFighter(ctx, f, glowColor, override) {
   drawFace(ctx, J.head[0], J.head[1], r, expr, c.hair === '#eae6ff' ? '#b9b0dd' : c.hair);
 
   // Front arm: sleeve to the elbow, forearm, fist.
-  if (L.weapon) L.weapon(ctx, J, H, t);
+  if (L.weapon) L.weapon(ctx, J, H, t, override ? null : strikeOf(f));
   limb(ctx, J.fs, J.fe, J.fh, L.arm[0] * H, L.arm[1] * H, c.upperArm);
   limb(ctx, J.fe, J.fe, J.fh, L.arm[1] * H, L.arm[1] * H, c.foreArm);
   blob(ctx, J.fh[0], J.fh[1], L.fist * H, c.fist);
+  if (L.fistGear) L.fistGear(ctx, J.fh, H);
   if (L.shoulder) L.shoulder(ctx, J, H);
 
   // Special moves glow from the lead hand on their active frames.

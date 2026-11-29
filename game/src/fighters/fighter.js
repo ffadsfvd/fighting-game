@@ -1,4 +1,4 @@
-// A fighter's body and state machine. It owns position, velocity, health, super meter and guard,
+﻿// A fighter's body and state machine. It owns position, velocity, health, super meter and guard,
 // and the move it is committed to. The combat system reads its active hitbox and calls getHit on it;
 // it does not decide who wins an exchange, it only lives out the move it was told to start.
 import { FLOOR_Y, WALL_LEFT, WALL_RIGHT, GRAVITY, MAX_HEALTH, MAX_METER, MAX_GUARD, PARRY_WINDOW } from '../config.js';
@@ -73,6 +73,7 @@ export class Fighter {
     this.move = move;
     this.moveFrame = 0;
     this.moveHit = false;
+    this.whiffed = false;
     this.lastMoveName = move.name;
     if (move.pushSelf) this.vx = this.facing * move.pushSelf;
     return true;

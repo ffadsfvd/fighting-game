@@ -1,4 +1,4 @@
-// Applies the outcome of an exchange to both fighters: health, chip, guard meter, super meter, and
+﻿// Applies the outcome of an exchange to both fighters: health, chip, guard meter, super meter, and
 // the knockback/hitstun the fighter's body plays out. Returns an event the HUD, audio and effects
 // read so the number shown is the number dealt.
 import { MAX_GUARD } from '../config.js';
@@ -6,8 +6,7 @@ import { ST } from '../fighters/fighter.js';
 
 export function applyOutcome(attacker, defender, move, result, counter) {
   attacker.moveHit = true;
-  const ev = { result, move, damage: 0, counter: false, guardCrush: false, ko: false,
-    x: (attacker.frontX + defender.x) / 2, y: defender.y - defender.stats.height * 0.6 };
+  const ev = { result, move, damage: 0, counter: false, guardCrush: false, ko: false, ...contactPoint(attacker, defender, move) };
 
   if (result === 'parry') {
     defender.addMeter(22);
@@ -56,4 +55,13 @@ export function applyOutcome(attacker, defender, move, result, counter) {
   ev.ko = defender.health <= 0;
   if (ev.ko) defender.state = ST.KO;
   return ev;
+}
+
+// Where the blow meets the body: the defender's near edge at the height of the hitbox, kept inside
+// the defender's torso band so the spark lands on the body, not over either face.
+function contactPoint(attacker, defender, move) {
+  const H = defender.stats.height;
+  const hitY = attacker.y + move.hit.oy + move.hit.h / 2;
+  const y = Math.max(defender.y - H * 0.7, Math.min(defender.y - H * 0.2, hitY));
+  return { x: defender.x - attacker.facing * defender.halfW * 0.7, y };
 }

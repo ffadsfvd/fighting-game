@@ -1,4 +1,4 @@
-// Key poses for the cartoon fighters. Each pose places the skeleton's joints in units of the
+﻿// Key poses for the cartoon fighters. Each pose places the skeleton's joints in units of the
 // fighter's height, facing right, feet at the origin (y up is negative). poseFor() picks the pose
 // for the fighter's state and move, eases into it by the move's phase and adds the idle bob and
 // walk cycle, so every state (idle, walk, jump, crouch, attacks, throw, block, hit, KO, victory)
@@ -45,7 +45,7 @@ function attackPose(move) {
   return POSES.light;
 }
 
-function attackEase(f) {
+export function attackEase(f) {
   const m = f.move, ph = movePhase(m, f.moveFrame);
   if (ph === 'startup') return Math.min(1, 0.25 + 0.75 * (f.moveFrame / Math.max(1, m.startup)));
   if (ph === 'active') return 1;
