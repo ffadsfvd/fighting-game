@@ -10,7 +10,7 @@ import { reachMetres, signed } from '../moves/move.js';
 import { drawFighterAt } from '../render/fighter-renderer.js';
 import { roundRect } from '../hud/portrait.js';
 
-const CARD_W = 300, CARD_H = 676, CARD_Y = 78, GAP = 13;
+const CARD_W = 300, CARD_H = 668, CARD_Y = 76, GAP = 13;
 const LIST = [['light', 'L'], ['heavy', 'H'], ['special', 'S'], ['crouch', 'Low'], ['throw', 'T']];
 const cardFighters = ROSTER.map((def) => new Fighter(def, 0));
 
@@ -52,16 +52,16 @@ function card(ctx, def, f, x, state, i, clock) {
   ctx.fillText(def.weapon + '  \u00b7  ' + def.reachLabel, x + CARD_W / 2, CARD_Y + 479);
   // Stat bars.
   const r = longestReach(def);
-  bar(ctx, x + 16, CARD_Y + 494, CARD_W - 32, 'REACH', r / MAX_REACH, (r / 100).toFixed(1) + ' m', '#ffe14d');
-  bar(ctx, x + 16, CARD_Y + 516, CARD_W - 32, 'SPEED', def.stats.walkSpeed / MAX_SPEED, String(def.stats.walkSpeed), '#38e8c6');
-  bar(ctx, x + 16, CARD_Y + 538, CARD_W - 32, 'POWER', list.super.damage / 42, String(list.super.damage), '#ff8ab0');
+  bar(ctx, x + 16, CARD_Y + 490, CARD_W - 32, 'REACH', r / MAX_REACH, (r / 100).toFixed(1) + ' m', '#ffe14d');
+  bar(ctx, x + 16, CARD_Y + 510, CARD_W - 32, 'SPEED', def.stats.walkSpeed / MAX_SPEED, String(def.stats.walkSpeed), '#38e8c6');
+  bar(ctx, x + 16, CARD_Y + 530, CARD_W - 32, 'POWER', list.super.damage / 42, String(list.super.damage), '#ff8ab0');
   // Move list: reach and recovery for each key move.
-  const ty = CARD_Y + 576;
+  const ty = CARD_Y + 566;
   ctx.font = 'bold 13px system-ui, sans-serif'; ctx.fillStyle = '#8fd0ff'; ctx.textAlign = 'left';
   ctx.fillText('MOVE', x + 16, ty); ctx.textAlign = 'right';
   ctx.fillText('REACH', x + 190, ty); ctx.fillText('REC', x + 232, ty); ctx.fillText('BLOCK', x + CARD_W - 14, ty);
   LIST.forEach(([key], k) => {
-    const m = list[key], y = ty + 19 + k * 19;
+    const m = list[key], y = ty + 19 + k * 18;
     ctx.textAlign = 'left'; ctx.fillStyle = '#e6eeff'; ctx.font = 'bold 15px system-ui, sans-serif';
     ctx.fillText(m.name, x + 16, y);
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffe14d'; ctx.fillText(reachMetres(m), x + 190, y);
@@ -87,6 +87,21 @@ export function drawSelect(ctx, state, clock) {
   ctx.strokeText('CHOOSE YOUR STORM', W / 2, 48); ctx.fillText('CHOOSE YOUR STORM', W / 2, 48);
   const x0 = (W - (ROSTER.length * CARD_W + (ROSTER.length - 1) * GAP)) / 2;
   ROSTER.forEach((def, i) => card(ctx, def, cardFighters[i], x0 + i * (CARD_W + GAP), state, i, clock));
-  ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.font = 'bold 16px system-ui, sans-serif';
-  ctx.fillText('P1: A/D move \u00b7 F confirm   \u00b7   P2: \u2190 \u2192 move \u00b7 J confirm   \u00b7   ESC back', W / 2, LOGICAL.height - 18);
+  matchupLine(ctx, ROSTER[state.cursor[0]], ROSTER[state.cursor[1]], W / 2, LOGICAL.height - 30);
+  ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = 'bold 13px system-ui, sans-serif';
+  ctx.fillText('P1: A/D move \u00b7 F confirm   \u00b7   P2: \u2190 \u2192 move \u00b7 J confirm   \u00b7   ESC back', W / 2, LOGICAL.height - 9);
+}
+
+// The match-up the two cursors make, worked out from the move data: who out-reaches whom, who is
+// faster on foot, and whose jab recovers sooner.
+function matchupLine(ctx, a, b, cx, y) {
+  if (a === b) return;
+  const ra = longestReach(a), rb = longestReach(b);
+  const la = buildMovelist(a).light, lb = buildMovelist(b).light;
+  const longer = ra >= rb ? a : b, faster = a.stats.walkSpeed >= b.stats.walkSpeed ? a : b;
+  const quicker = la.recovery <= lb.recovery ? a : b;
+  const text = `MATCH-UP ${a.name} vs ${b.name}:  ${longer.name} out-reaches by ${(Math.abs(ra - rb) / 100).toFixed(1)} m  \u00b7  ` +
+    `${faster.name} walks ${Math.abs(a.stats.walkSpeed - b.stats.walkSpeed)} faster  \u00b7  ${quicker.name}'s jab recovers ${Math.abs(la.recovery - lb.recovery)}f sooner`;
+  ctx.textAlign = 'center'; ctx.font = 'bold 17px system-ui, sans-serif'; ctx.fillStyle = '#ffe14d';
+  ctx.fillText(text, cx, y);
 }
