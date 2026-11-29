@@ -35,7 +35,7 @@ class Game {
     this.input.attach(window);
     this.sound = new SoundBoard();
     this.music = new Music(this.sound);
-    this.effects = new Effects();
+    this.effects = new Effects(makeRng(this.seed ^ 0x9e3779b9));
     this.hud = new FightHud();
     this.clock = 0;
     this.accum = 0;
@@ -192,7 +192,7 @@ class Game {
     this.curIds = ids; this.mode = mode;
     const defs = ids.map(fighterById);
     const kinds = mode === 'cpu' ? ['human', 'cpu'] : ['human', 'human'];
-    this.effects = new Effects();
+    this.effects = new Effects(makeRng(this.seed ^ 0x9e3779b9));
     this.match = new Match(defs, kinds, makeRng(this.seed), this.sound, this.effects);
     this.accum = 0; this.fightPaused = false;
     this.screenId = SCREEN.FIGHT;

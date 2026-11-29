@@ -1,16 +1,17 @@
 // Particle effects: the hit sparks, block flashes, dust puffs and super flares that sell a blow.
 // The match calls the spawn methods when an exchange lands; the fight scene updates and draws them.
 export class Effects {
-  constructor() { this.parts = []; this.rings = []; this.bursts = []; this.labels = []; }
+  // rng keeps the spark pattern repeatable, so a seeded screenshot renders the same every time.
+  constructor(rng) { this.parts = []; this.rings = []; this.bursts = []; this.labels = []; this.rng = rng || Math.random; }
 
   // A jagged star with impact lines radiating out: the frame-freeze look of a clean hit.
-  _burst(x, y, size, color, life) { this.bursts.push({ x, y, size, color, life, max: life, rot: Math.random() * Math.PI }); }
+  _burst(x, y, size, color, life) { this.bursts.push({ x, y, size, color, life, max: life, rot: this.rng() * Math.PI }); }
 
   _spark(x, y, color, n, speed, life) {
     for (let i = 0; i < n; i += 1) {
-      const a = Math.random() * Math.PI * 2;
-      const s = speed * (0.4 + Math.random() * 0.6);
-      this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life, max: life, color, size: 3 + Math.random() * 4 });
+      const a = this.rng() * Math.PI * 2;
+      const s = speed * (0.4 + this.rng() * 0.6);
+      this.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life, max: life, color, size: 3 + this.rng() * 4 });
     }
   }
 
