@@ -24,9 +24,9 @@ export function idleScript() { return () => emptyOrder(); }
 export const SHOTS = {
   clash: {
     screen: 'fight', chars: ['jolt', 'anvil'],
-    prep(m) { m.phase = 'fight'; m.wins = [1, 1]; m.round = 3; m.f[1].health = 55; m.f[0].meter = MAX_METER; m.f[0].x = 540; m.f[1].x = 720; },
+    prep(m) { m.phase = 'fight'; m.wins = [1, 1]; m.round = 3; m.f[1].health = 92; m.f[0].meter = MAX_METER; m.f[0].x = 540; m.f[1].x = 720; },
     scripts: () => [comboScript(['light', 'light', 'heavy', 'special', 'super']), idleScript()],
-    stop: (m) => m.hitstop.flash > 0 && m.combo[0].hits >= 4,
+    stop: (m) => m.hitstop.flash > 0 && m.combo[0].hits >= 5,
     max: 420,
   },
   select: { screen: 'select' },
