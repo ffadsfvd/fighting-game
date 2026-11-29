@@ -24,6 +24,19 @@ export function limb(ctx, a, b, c, w1, w2, color, ink) {
   ctx.lineWidth = w2; seg(ctx, b, c);
   // Joint fill so the elbow/knee has no seam.
   ctx.fillStyle = color; ctx.beginPath(); ctx.arc(b[0], b[1], Math.min(w1, w2) / 2, 0, Math.PI * 2); ctx.fill();
+  // A lit stripe along the upper side of each segment gives the limb some volume.
+  if (color[0] === '#') {
+    ctx.strokeStyle = shade(color, 0.16);
+    litStripe(ctx, a, b, w1); litStripe(ctx, b, c, w2);
+  }
+}
+
+function litStripe(ctx, a, b, w) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+  if (len < 4) return;
+  const nx = dy / len, ny = -dx / len, s = nx * ny > 0 || ny < 0 ? 1 : -1, off = w * 0.22 * s;
+  ctx.lineWidth = w * 0.26;
+  ctx.beginPath(); ctx.moveTo(a[0] + nx * off + dx * 0.15, a[1] + ny * off + dy * 0.15); ctx.lineTo(b[0] + nx * off - dx * 0.15, b[1] + ny * off - dy * 0.15); ctx.stroke();
 }
 
 function seg(ctx, a, b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
