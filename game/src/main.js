@@ -194,7 +194,8 @@ class Game {
   // ---- draw ----
   _draw() {
     const ctx = this.screen.ctx;
-    const shake = this.match ? this.match.hitstop.offset(Math.random) : { x: 0, y: 0 };
+    // Screenshot scenes hold the camera still so ?shot= renders are repeatable frame for frame.
+    const shake = this.match ? this.match.hitstop.offset(this.shot ? () => 0.5 : Math.random) : { x: 0, y: 0 };
     this.screen.begin(this.screenId === SCREEN.FIGHT ? shake : { x: 0, y: 0 });
     if (this.screenId === SCREEN.FIGHT && this.match) {
       drawFightScene(ctx, this.match, this.effects, this.hud, this.clock, true);

@@ -26,7 +26,7 @@ export function drawInputLegend(ctx, w, h) {
   row(ctx, 16, h - 48, 'P1', '#f6324f', P1);
   row(ctx, 16, h - 23, 'P2', '#38a0ff', P2);
   ctx.textAlign = 'right'; ctx.fillStyle = '#ffe14d'; ctx.font = 'bold 14px system-ui, sans-serif';
-  ctx.fillText('special + block = EX   \u00b7   double-tap = dash', w - 16, h - 48);
-  ctx.fillText('throw + block while hit = burst   \u00b7   tap block = parry', w - 16, h - 23);
+  ctx.fillText('special + block = EX   \u00b7   double-tap = dash', w - 22, h - 48);
+  ctx.fillText('throw + block while hit = burst   \u00b7   tap block = parry', w - 22, h - 23);
   ctx.restore();
 }
