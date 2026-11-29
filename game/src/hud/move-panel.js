@@ -5,7 +5,7 @@
 import { reachMetres, signed } from '../moves/move.js';
 import { roundRect } from './portrait.js';
 
-export const PANEL_W = 372, PANEL_H = 142;
+export const PANEL_W = 380, PANEL_H = 144;
 const RESULT_COLOR = { HIT: '#8affc0', COUNTER: '#ffe14d', PUNISH: '#ff7a1a', BLOCKED: '#8fd0ff', PARRIED: '#38e8c6',
   THROWN: '#ff8ab0', WHIFF: '#ff5a6a', 'GUARD CRUSH': '#ff7a1a', TECHED: '#cfe6ff' };
 
@@ -14,8 +14,8 @@ function text(ctx, s, x, y, font, color, align = 'left') {
 }
 
 function cell(ctx, x, y, label, value, color) {
-  text(ctx, label, x, y, 'bold 14px system-ui, sans-serif', '#8ea4c8');
-  text(ctx, value, x, y + 27, '900 26px system-ui, sans-serif', color);
+  text(ctx, label, x, y, 'bold 15px system-ui, sans-serif', '#9fb4d8');
+  text(ctx, value, x, y + 28, '900 29px system-ui, sans-serif', color);
 }
 
 export function drawMovePanel(ctx, x, y, panel, fighter) {
@@ -46,9 +46,9 @@ export function drawMovePanel(ctx, x, y, panel, fighter) {
   const ob = m.onBlock;
   const obColor = ob == null ? '#cfe6ff' : ob >= 0 ? '#8affc0' : ob >= -5 ? '#ffe14d' : '#ff6a6a';
   cell(ctx, x + 14, y + 96, 'DAMAGE', String(m.damage), '#ffffff');
-  cell(ctx, x + 98, y + 96, 'STARTUP', m.startup + 'f', '#ffffff');
-  cell(ctx, x + 184, y + 96, 'RECOVERY', m.recovery + 'f', '#ffffff');
-  cell(ctx, x + 282, y + 96, 'ON BLOCK', ob == null ? 'throw' : signed(ob), obColor);
+  cell(ctx, x + 100, y + 96, 'STARTUP', m.startup + 'f', '#ffffff');
+  cell(ctx, x + 188, y + 96, 'RECOVERY', m.recovery + 'f', '#ffffff');
+  cell(ctx, x + 288, y + 96, 'ON BLOCK', ob == null ? 'throw' : signed(ob), obColor);
   // Result tag on the top edge.
   if (panel.result) {
     ctx.font = 'italic 900 22px system-ui, sans-serif';
