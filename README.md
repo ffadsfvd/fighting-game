@@ -35,6 +35,13 @@ stats, and rematch.
   sweep, throw), REACH in metres, DAMAGE, STARTUP and RECOVERY frames, ON BLOCK advantage, and how it
   ended (HIT, COUNTER, BLOCKED, PARRIED, WHIFF, PUNISH). The numbers come from the move data the fight uses;
   reach is measured from the hitbox itself.
+- A **frame meter** along the bottom: one cell per frame for each player, coloured for startup, active,
+  recovery, hit-stun and block-stun, with the frame count in each segment and a flag where a punish,
+  counter-hit or parry landed.
+- **READS** under each health bar count the whiff punishes, counter-hits and parries landed this match, and a
+  caption under the callout tells the last one from the real frames (`ANVIL's Wrecking Swing missed - JOLT's
+  Jab landed 21f into its 24f recovery`).
+- Damage numbers at each hit, a HIT-STOP tag with the freeze frames on heavy hits, and HP numbers in the bars.
 - A **reach arc** and a floor bar in the scene for the move being thrown, with the distance at its tip,
   over floor markings every metre.
 - The **storm dome**: rain on the dome glass, lightning, the nine clan banners and a crowd kept dark so
@@ -52,7 +59,7 @@ stats, and rematch.
 ## Code
 
 Every system has its own folder under `game/src`: `fighters/` (one file per fighter), `moves/`,
-`combat/` (hitboxes, block-and-parry, damage, combo counter, move tracker, hit-stop, projectiles),
+`combat/` (hitboxes, block-and-parry, damage, combo counter, move tracker, frame meter, reads, hit-stop, projectiles),
 `rounds/`, `ai/`, `hud/`, `render/` (poses, costumes, weapons, faces, reach marker), `stages/`,
 `audio/` and `ui/`. No file is longer than about 250 lines.
 
