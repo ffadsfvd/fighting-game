@@ -24,3 +24,15 @@ export function drawHealthBar(ctx, x, y, w, h, fighter, trail, flip, guard) {
   ctx.fillStyle = gr > 0.3 ? '#6cc6ff' : '#ff7a1a'; ctx.fillRect(x, y + h + 4, w * gr, 7);
   ctx.restore();
 }
+
+// The health as a number inside the bar, at the portrait end, so a hit reads as points lost.
+export function drawHpNumber(ctx, x, y, w, h, fighter, flip) {
+  ctx.save();
+  ctx.font = '900 17px system-ui, sans-serif'; ctx.textBaseline = 'middle';
+  ctx.textAlign = flip ? 'right' : 'left';
+  const tx = flip ? x + w - 10 : x + 10, ty = y + h / 2 + 1;
+  const s = `${Math.ceil(fighter.health)} / ${MAX_HEALTH}`;
+  ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = '#0a0c16'; ctx.strokeText(s, tx, ty);
+  ctx.fillStyle = '#ffffff'; ctx.fillText(s, tx, ty);
+  ctx.restore();
+}

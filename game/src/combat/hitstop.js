@@ -39,3 +39,13 @@ export class HitStop {
     return { x: (rng() * 2 - 1) * this.shakeAmt, y: (rng() * 2 - 1) * this.shakeAmt };
   }
 }
+
+// The numbers of a clean hit, written where it landed: the damage dealt (-38) floating up behind the
+// defender, and on a heavy hit a HIT-STOP tag under the contact naming how many frames the action
+// holds for.
+export function impactReadout(fx, ev, att, def, freeze) {
+  if (!fx.label || !ev.damage || (ev.result === 'block' && !ev.guardCrush)) return;
+  if (fx.clearImpactLabels) fx.clearImpactLabels();
+  fx.label(def.x + att.facing * (def.halfW + 70), ev.y - 30, `-${ev.damage}`, ev.counter ? '#ffe14d' : '#ff5a6a', 46, true);
+  if (freeze >= HITSTOP_HEAVY) fx.label(ev.x, ev.y + 92, `HIT-STOP ${freeze}f`, '#ffffff', 22, true);
+}

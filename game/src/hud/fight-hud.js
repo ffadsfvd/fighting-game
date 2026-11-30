@@ -3,7 +3,7 @@
 // move's name and range when it lands; the control legend; and one big centred callout.
 import { LOGICAL, MAX_HEALTH } from '../config.js';
 import { drawPortrait } from './portrait.js';
-import { drawHealthBar } from './health-bars.js';
+import { drawHealthBar, drawHpNumber } from './health-bars.js';
 import { drawSuperMeter } from './super-meter.js';
 import { drawRoundPips } from './round-pips.js';
 import { drawComboDisplay } from './combo-display.js';
@@ -30,6 +30,8 @@ export class FightHud {
     // Health bars.
     drawHealthBar(ctx, pad + 70, top, barW, barH, f[0], this.trail[0], false, f[0].guard);
     drawHealthBar(ctx, W - pad - 70 - barW, top, barW, barH, f[1], this.trail[1], true, f[1].guard);
+    drawHpNumber(ctx, pad + 70, top, barW, barH, f[0], false);
+    drawHpNumber(ctx, W - pad - 70 - barW, top, barW, barH, f[1], true);
     // Names.
     ctx.fillStyle = '#fff'; ctx.font = '900 26px system-ui, sans-serif'; ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left'; ctx.fillText(f[0].name, pad + 72, top - 12);

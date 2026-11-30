@@ -4,7 +4,7 @@
 import { Fighter, ST } from '../fighters/fighter.js';
 import { RoundTimer } from './round-timer.js';
 import { ComboCounter } from '../combat/combo-counter.js';
-import { HitStop } from '../combat/hitstop.js';
+import { HitStop, impactReadout } from '../combat/hitstop.js';
 import { Callout, calloutForExchange } from '../hud/callout.js';
 import { MoveTracker } from '../combat/move-tracker.js';
 import { FrameMeter } from '../combat/frame-meter.js';
@@ -180,7 +180,7 @@ export class Match {
     this.reads.note(i, att, def, move, result, punish, this.frames);
     const ev = applyOutcome(att, def, move, result, false);
     this.moves.landed(i, move, ev, punish || (this.combo[i].punish && this.combo[i].hits > 0));
-    this.hitstop.fromEvent(ev);
+    this.hitstop.fromEvent(ev); impactReadout(this.fx, ev, att, def, this.hitstop.freeze);
     const col = move.proj ? move.proj.color : move.super ? '#ff8ab0' : move.ex ? '#b98bff' : '#ffe14d';
     if (ev.result === 'block' && !ev.guardCrush && move.onBlock > -6 && this.fx.label) this.fx.label(def.x, def.y - def.stats.height - 30, `BLOCK ${signed(move.onBlock)}`, '#8fd0ff');
     if (ev.result === 'parry') this.fx.parryFlash(ev.x, ev.y);

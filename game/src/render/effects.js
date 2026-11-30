@@ -38,7 +38,10 @@ export class Effects {
   }
 
   // Floating text over a fighter, such as BLOCK -6 with the move's real on-block frames.
-  label(x, y, text, color) { this.labels.push({ x, y, text, color, life: 0.9, max: 0.9 }); }
+  label(x, y, text, color, size = 42, impact = false) { this.labels.push({ x, y, text, color, size, impact, life: 0.9, max: 0.9 }); }
+
+  // A new hit's numbers replace the previous hit's, so only the blow on screen is labelled.
+  clearImpactLabels() { this.labels = this.labels.filter((l) => !l.impact); }
 
   dust(x, y) { this._spark(x, y + 4, 'rgba(180,180,210,0.7)', 6, 120, 0.3); }
 
@@ -96,8 +99,8 @@ function drawBurst(ctx, b) {
 function drawLabel(ctx, l) {
   ctx.save();
   ctx.globalAlpha = Math.min(1, l.life / l.max * 3);
-  ctx.font = 'italic 900 42px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#0a0c16';
+  ctx.font = `italic 900 ${l.size}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(5, l.size * 0.21); ctx.strokeStyle = '#0a0c16';
   ctx.strokeText(l.text, l.x, l.y); ctx.fillStyle = l.color; ctx.fillText(l.text, l.x, l.y);
   ctx.restore();
 }
