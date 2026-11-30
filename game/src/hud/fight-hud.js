@@ -10,6 +10,7 @@ import { drawComboDisplay } from './combo-display.js';
 import { drawInputLegend } from './input-legend.js';
 import { drawMovePanel, PANEL_W } from './move-panel.js';
 import { drawFrameMeter, METER_H } from './frame-meter-bar.js';
+import { drawReadsCounter, drawReadCaption } from './reads-display.js';
 
 export class FightHud {
   constructor() { this.trail = [1, 1]; }
@@ -37,6 +38,9 @@ export class FightHud {
     // Super meters.
     drawSuperMeter(ctx, pad + 70, top + barH + 14, 300, 18, f[0], false);
     drawSuperMeter(ctx, W - pad - 70 - 300, top + barH + 14, 300, 18, f[1], true);
+    // Reads landed this match, under each health bar.
+    drawReadsCounter(ctx, pad + 70 + barW, top + barH + 12, match.reads.count[0], f[0].palette.accent, true);
+    drawReadsCounter(ctx, W - pad - 70 - barW, top + barH + 12, match.reads.count[1], f[1].palette.accent, false);
     // Round pips.
     drawRoundPips(ctx, pad + barW + 44, top + 13, match.wins[0], f[0].palette.accent, false);
     drawRoundPips(ctx, W - pad - barW - 44, top + 13, match.wins[1], f[1].palette.accent, true);
@@ -49,7 +53,10 @@ export class FightHud {
     drawMovePanel(ctx, pad, 136, match.moves.panels[0], f[0]);
     drawMovePanel(ctx, W - pad - PANEL_W, 136, match.moves.panels[1], f[1]);
     // Big callout.
-    if (match.callout.active) this._callout(ctx, match.callout, W);
+    // With the move panels up, the callout sits in the gap between them and the caption beneath.
+    const panels = !!(match.moves.panels[0] || match.moves.panels[1]);
+    if (match.callout.active) this._callout(ctx, match.callout, W, panels ? 236 : 300, panels ? 440 : 760);
+    drawReadCaption(ctx, match.reads, W, panels ? 300 : 362);
     if (showLegend) { drawFrameMeter(ctx, match.frames, f, W, LOGICAL.height - 62 - METER_H); drawInputLegend(ctx, W, LOGICAL.height); }
   }
 
@@ -71,18 +78,18 @@ export class FightHud {
     ctx.fillStyle = f[1].palette.accent; ctx.textAlign = 'right'; ctx.fillText(f[1].def.title, W - pad - 84 - w1, top - 13);
   }
 
-  _callout(ctx, c, W) {
+  _callout(ctx, c, W, y, maxW) {
     const a = c.age;
     const scale = 0.7 + Math.min(1, a * 3) * 0.4 + (a > 0.8 ? (a - 0.8) * 0.5 : 0);
     ctx.save();
-    ctx.translate(W / 2, 300);
+    ctx.translate(W / 2, y);
     ctx.scale(scale, scale);
     ctx.globalAlpha = a > 0.85 ? (1 - a) / 0.15 : 1;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a0c16'; ctx.fillStyle = c.color;
     ctx.font = '900 96px system-ui, sans-serif';
     const tw = ctx.measureText(c.text).width;
-    if (tw > 760) ctx.scale(760 / tw, 760 / tw);
+    if (tw > maxW) ctx.scale(maxW / tw, maxW / tw);
     ctx.strokeText(c.text, 0, 0); ctx.fillText(c.text, 0, 0);
     ctx.restore();
   }
