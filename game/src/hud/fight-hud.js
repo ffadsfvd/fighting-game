@@ -49,16 +49,18 @@ export class FightHud {
     // Timer.
     this._timer(ctx, W / 2, top + 4, match.timer.seconds);
     // Combo readouts.
-    drawComboDisplay(ctx, pad + 40, 372, match.combo[0], 'left');
-    drawComboDisplay(ctx, W - pad - 40, 372, match.combo[1], 'right');
+    // The side readout steps aside while the big callout is already telling the combo.
+    const told = match.callout.active && !!match.callout.sub;
+    if (!told) drawComboDisplay(ctx, pad + 40, 372, match.combo[0], 'left');
+    if (!told) drawComboDisplay(ctx, W - pad - 40, 372, match.combo[1], 'right');
     // Move panels: the move each player just threw, with reach and frame data.
     drawMovePanel(ctx, pad, 136, match.moves.panels[0], f[0]);
     drawMovePanel(ctx, W - pad - PANEL_W, 136, match.moves.panels[1], f[1]);
     // Big callout.
     // With the move panels up, the callout sits in the gap between them and the caption beneath.
     const panels = !!(match.moves.panels[0] || match.moves.panels[1]);
-    if (match.callout.active) this._callout(ctx, match.callout, W, panels ? 236 : 300, panels ? 440 : 760);
-    drawReadCaption(ctx, match.reads, W, panels ? 300 : 362);
+    if (match.callout.active) this._callout(ctx, match.callout, W, panels ? 222 : 300, panels ? 440 : 760);
+    drawReadCaption(ctx, match.reads, W, panels ? 308 : 376);
     if (showLegend) { drawFrameMeter(ctx, match.frames, f, W, LOGICAL.height - 62 - METER_H); drawInputLegend(ctx, W, LOGICAL.height); }
   }
 
@@ -91,8 +93,17 @@ export class FightHud {
     ctx.lineWidth = 12; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a0c16'; ctx.fillStyle = c.color;
     ctx.font = '900 96px system-ui, sans-serif';
     const tw = ctx.measureText(c.text).width;
-    if (tw > maxW) ctx.scale(maxW / tw, maxW / tw);
+    // Fit the width; a squeezed callout keeps more of its height so it still reads big.
+    const sx = Math.min(1, maxW / (tw * scale)), sy = Math.min(1, sx * 1.3);
+    ctx.scale(sx, sy);
     ctx.strokeText(c.text, 0, 0); ctx.fillText(c.text, 0, 0);
+    ctx.restore();
+    if (!c.sub) return;
+    ctx.save();
+    ctx.globalAlpha = a > 0.85 ? (1 - a) / 0.15 : 1;
+    ctx.font = 'italic 900 26px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 7; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0a0c16'; ctx.fillStyle = '#ffe14d';
+    ctx.strokeText(c.sub, W / 2, y + 50); ctx.fillText(c.sub, W / 2, y + 50);
     ctx.restore();
   }
 }
