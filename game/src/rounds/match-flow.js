@@ -7,6 +7,7 @@ import { ComboCounter } from '../combat/combo-counter.js';
 import { HitStop } from '../combat/hitstop.js';
 import { Callout, calloutForExchange } from '../hud/callout.js';
 import { MoveTracker } from '../combat/move-tracker.js';
+import { FrameMeter } from '../combat/frame-meter.js';
 import { checkWallShock } from '../combat/wall-shock.js';
 import { signed } from '../moves/move.js';
 import { activeHitbox, hurtbox, spawnsProjectileThisFrame, separateBodies } from '../combat/hitboxes.js';
@@ -43,6 +44,7 @@ export class Match {
     this.phase = 'intro';
     this.phaseTimer = INTRO_FRAMES;
     this.moves = new MoveTracker(); // the HUD move panels read this
+    this.frames = new FrameMeter(); // the HUD frame meter reads this
     this.result = null;
     this.roundWinner = -1;
     this.endReason = '';
@@ -85,6 +87,7 @@ export class Match {
     this._resolveMelee();
     this._resolveProjectiles();
     checkWallShock(this.f, this.combo, this.fx, this.sfx, this.callout, this.stats);
+    this.frames.record(this.f);
     this.timer.tick(dt);
     this.hitstop.tick();
     this._checkEnd();
@@ -172,6 +175,7 @@ export class Match {
 
   _land(i, att, def, move, result) {
     const punish = result !== 'block' && result !== 'parry' && this.moves.isWhiffPunish(def);
+    if (punish) this.frames.mark(i, 'PUNISH', '#ff7a1a');
     const ev = applyOutcome(att, def, move, result, false);
     this.moves.landed(i, move, ev, punish || (this.combo[i].punish && this.combo[i].hits > 0));
     this.hitstop.fromEvent(ev);
@@ -237,7 +241,7 @@ export class Match {
     }
     this.round += 1;
     this.projectiles = [];
-    this.combo[0].reset(); this.combo[1].reset();
+    this.combo[0].reset(); this.combo[1].reset(); this.frames.clear();
     this.timer.reset();
     this._placeFighters();
     this.phase = 'intro';

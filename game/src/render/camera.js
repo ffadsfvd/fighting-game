@@ -3,7 +3,7 @@
 // showing past the arena edges. Stage layers use a parallax factor so far layers move and zoom less.
 import { LOGICAL, FLOOR_Y } from '../config.js';
 
-export const FLOOR_SCREEN_Y = 706;
+export const FLOOR_SCREEN_Y = 690;
 const MIN_Z = 1.0, MAX_Z = 1.62;
 
 export function frameFighters(a, b, prev) {

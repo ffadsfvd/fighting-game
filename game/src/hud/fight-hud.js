@@ -9,6 +9,7 @@ import { drawRoundPips } from './round-pips.js';
 import { drawComboDisplay } from './combo-display.js';
 import { drawInputLegend } from './input-legend.js';
 import { drawMovePanel, PANEL_W } from './move-panel.js';
+import { drawFrameMeter, METER_H } from './frame-meter-bar.js';
 
 export class FightHud {
   constructor() { this.trail = [1, 1]; }
@@ -49,7 +50,7 @@ export class FightHud {
     drawMovePanel(ctx, W - pad - PANEL_W, 136, match.moves.panels[1], f[1]);
     // Big callout.
     if (match.callout.active) this._callout(ctx, match.callout, W);
-    if (showLegend) drawInputLegend(ctx, W, LOGICAL.height);
+    if (showLegend) { drawFrameMeter(ctx, match.frames, f, W, LOGICAL.height - 62 - METER_H); drawInputLegend(ctx, W, LOGICAL.height); }
   }
 
   _timer(ctx, cx, y, seconds) {
